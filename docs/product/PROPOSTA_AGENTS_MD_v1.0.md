@@ -3,7 +3,7 @@
 **Produto:** Síndico Assistente IA — Trygg Condo Tech
 **Data:** 28/12/2026
 **Autoria:** Product Manager
-**Status:** DRAFT / PENDING_APPROVAL — proposta para validação do Product Owner. O arquivo `AGENTS.md` ainda **não** foi preenchido.
+**Status:** ✅ **APPROVED** pelo Product Owner em 28/12/2026 — conteúdo registrado em `AGENTS.md` (v1.0); aprovação em `workspace/approvals/APROVACAO_AGENTS_MD_v1.0.md`.
 **Referências:** PRD v1.0; `REQUISITOS_INCREMENTO_1_FUNDACAO.md` v1.0 (APPROVED); ADR-001 a ADR-008; `PLANO_TECNICO_INCREMENTO_1_FUNDACAO.md` v1.0 (APROVADO)
 
 ## Para que serve o `AGENTS.md`
