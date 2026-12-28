@@ -1,0 +1,122 @@
+import { z } from "zod";
+
+/**
+ * Validação de variáveis de ambiente.
+ *
+ * Módulos separados por escopo (cliente x servidor): variáveis somente do
+ * servidor nunca são lidas em código de cliente. A validação ocorre no
+ * primeiro acesso a cada escopo e falha explicitamente, informando apenas os
+ * nomes das variáveis inválidas (nunca os valores).
+ */
+
+const httpUrl = z
+  .string()
+  .trim()
+  .url({ protocol: /^https?$/ });
+
+const optionalUrl = z
+  .string()
+  .trim()
+  .url({ protocol: /^https?$/ })
+  .or(z.literal(""))
+  .optional()
+  .transform((value) => (value ? value : undefined));
+
+const clientEnvSchema = z.object({
+  NEXT_PUBLIC_SUPABASE_URL: httpUrl,
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().trim().min(1),
+  NEXT_PUBLIC_SENTRY_DSN: optionalUrl,
+});
+
+const serverEnvSchema = clientEnvSchema.extend({
+  SUPABASE_SERVICE_ROLE_KEY: z.string().trim().min(1),
+  APP_URL: httpUrl,
+  SENTRY_DSN: optionalUrl,
+  SENTRY_AUTH_TOKEN: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => (value ? value : undefined)),
+  SENTRY_ORG: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => (value ? value : undefined)),
+  SENTRY_PROJECT: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => (value ? value : undefined)),
+});
+
+export type ClientEnv = z.infer<typeof clientEnvSchema>;
+export type ServerEnv = z.infer<typeof serverEnvSchema>;
+export type EnvSource = Record<string, string | undefined>;
+
+function formatIssues(error: z.ZodError) {
+  return error.issues
+    .map((issue) => `${issue.path.join(".") || "(root)"}: ${issue.message}`)
+    .join("; ");
+}
+
+function parseWithSchema<T extends z.ZodType>(
+  schema: T,
+  source: EnvSource,
+  scope: string,
+): z.infer<T> {
+  const result = schema.safeParse(source);
+
+  if (!result.success) {
+    throw new Error(`Variáveis de ambiente inválidas (${scope}): ${formatIssues(result.error)}`);
+  }
+
+  return result.data;
+}
+
+export function parseClientEnv(source: EnvSource): ClientEnv {
+  return parseWithSchema(clientEnvSchema, source, "cliente");
+}
+
+export function parseServerEnv(source: EnvSource): ServerEnv {
+  return parseWithSchema(serverEnvSchema, source, "servidor");
+}
+
+let cachedClientEnv: ClientEnv | null = null;
+let cachedServerEnv: ServerEnv | null = null;
+
+/**
+ * Ambiente público (pode ser usado em Client Components).
+ * Referências literais permitem o inlining pelo Next.js no bundle do cliente.
+ */
+export function getClientEnv(): ClientEnv {
+  if (!cachedClientEnv) {
+    cachedClientEnv = parseClientEnv({
+      NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+      NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN,
+    });
+  }
+
+  return cachedClientEnv;
+}
+
+/**
+ * Ambiente de servidor. NUNCA importar em Client Components.
+ */
+export function getServerEnv(): ServerEnv {
+  if (!cachedServerEnv) {
+    cachedServerEnv = parseServerEnv({
+      NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+      NEXT_PUBLIC_SENTRY_DSN: process.env.NEXT_PUBLIC_SENTRY_DSN,
+      SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
+      APP_URL: process.env.APP_URL,
+      SENTRY_DSN: process.env.SENTRY_DSN,
+      SENTRY_AUTH_TOKEN: process.env.SENTRY_AUTH_TOKEN,
+      SENTRY_ORG: process.env.SENTRY_ORG,
+      SENTRY_PROJECT: process.env.SENTRY_PROJECT,
+    });
+  }
+
+  return cachedServerEnv;
+}
