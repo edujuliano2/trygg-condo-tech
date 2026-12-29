@@ -80,7 +80,7 @@ Entregas: shell (sidebar desktop, topbar, bottom nav mobile, drawer Sheet, skip-
 | `npm run format:check` | **Sucesso** — todos os arquivos no padrão Prettier |
 | `npm run lint` | **Sucesso** — 0 erros/0 warnings |
 | `npm run typecheck` | **Sucesso** |
-| `npm run test:unit` | **Sucesso** — **52 arquivos, 368 testes aprovados** (350 existentes preservados/ajustados + 18 novos) |
+| `npm run test:unit` | **Sucesso** — **53 arquivos, 369 testes aprovados** (350 existentes preservados/ajustados + 19 novos) |
 | `npm run build` | **Sucesso** — todas as rotas compiladas (incluindo landing estática `/`, `/icon.svg` e rotas dinâmicas) |
 | Servidor local (`next start` em `127.0.0.1:3105`) | `/` 200, `/login` 200, `/cadastro` 200, `/recuperar-senha` 200, `/cadastro/verifique-email` 200, `/icon.svg` 200; `/painel` 307, `/condominios` 307, `/perfil` 307, `/design-system` 307, `/condominios/<id>/documentos` 307, `/condominios/<id>/assistente` 307 (proteção de autenticação) |
 | Headers (`/` local) | `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, `Permissions-Policy` restritiva |
