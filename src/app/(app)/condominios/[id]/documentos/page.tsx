@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 
+import { IndexingStatusBadge } from "@/components/documents/indexing-status-badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -196,7 +197,10 @@ export default async function DocumentsPage({ params, searchParams }: DocumentsP
                   className="flex items-center justify-between gap-4 rounded-xl border bg-card p-4 shadow-sm transition-colors hover:bg-accent/50 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
                 >
                   <span className="flex min-w-0 flex-col gap-1">
-                    <span className="truncate font-medium">{document.title}</span>
+                    <span className="flex min-w-0 flex-wrap items-center gap-2">
+                      <span className="truncate font-medium">{document.title}</span>
+                      <IndexingStatusBadge status={document.indexing_status} />
+                    </span>
                     <span className="text-sm text-muted-foreground">
                       {getDocumentTypeLabel(document.mime_type)} ·{" "}
                       {formatFileSize(document.size_bytes)} · {formatDateTime(document.created_at)}{" "}

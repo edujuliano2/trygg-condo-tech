@@ -2,6 +2,7 @@ import "server-only";
 
 import { DOCUMENT_BUCKET, DOCUMENT_PAGE_SIZE } from "@/lib/documents/file-types";
 import { AppError, mapDatabaseError } from "@/lib/errors";
+import type { IndexingStatus } from "@/lib/indexing/status";
 import { describeError, logger } from "@/lib/logger";
 import type { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -24,6 +25,10 @@ export interface DocumentRow {
   size_bytes: number;
   uploaded_by: string | null;
   uploaded_by_name: string;
+  indexing_status: IndexingStatus;
+  indexing_error: string | null;
+  indexing_started_at: string | null;
+  indexed_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -31,10 +36,10 @@ export interface DocumentRow {
 export type DocumentListItem = Omit<DocumentRow, "storage_bucket" | "storage_path">;
 
 const DOCUMENT_SELECT =
-  "id, condominium_id, title, description, storage_bucket, storage_path, original_filename, mime_type, size_bytes, uploaded_by, uploaded_by_name, created_at, updated_at";
+  "id, condominium_id, title, description, storage_bucket, storage_path, original_filename, mime_type, size_bytes, uploaded_by, uploaded_by_name, indexing_status, indexing_error, indexing_started_at, indexed_at, created_at, updated_at";
 
 const DOCUMENT_LIST_SELECT =
-  "id, condominium_id, title, description, original_filename, mime_type, size_bytes, uploaded_by, uploaded_by_name, created_at, updated_at";
+  "id, condominium_id, title, description, original_filename, mime_type, size_bytes, uploaded_by, uploaded_by_name, indexing_status, indexing_error, indexing_started_at, indexed_at, created_at, updated_at";
 
 interface DatabaseErrorLike {
   code?: string;

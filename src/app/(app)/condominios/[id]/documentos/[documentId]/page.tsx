@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { DocumentDeleteButton } from "@/components/documents/document-delete-button";
 import { DocumentDownloadButton } from "@/components/documents/document-download-button";
+import { DocumentIndexingPanel } from "@/components/documents/document-indexing-panel";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatFileSize, getDocumentTypeLabel } from "@/lib/documents/file-types";
@@ -143,6 +144,16 @@ export default async function DocumentDetailsPage({ params }: DocumentDetailsPag
           </dl>
         </CardContent>
       </Card>
+
+      <DocumentIndexingPanel
+        condominiumId={condominiumId}
+        documentId={documentId}
+        mimeType={document.mime_type}
+        indexingStatus={document.indexing_status}
+        indexingError={document.indexing_error}
+        indexingStartedAt={document.indexing_started_at}
+        indexedAt={document.indexed_at}
+      />
 
       <div className="flex max-w-2xl flex-col gap-3">
         <div className="flex flex-wrap items-start gap-3">
