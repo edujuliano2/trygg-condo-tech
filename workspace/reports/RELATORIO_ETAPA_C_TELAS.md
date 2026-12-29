@@ -2,7 +2,7 @@
 
 **Data:** 29/12/2026
 **Responsável:** Engineer (UI/UX — `engineer.md` §5.1; ADR-009)
-**Branch:** `feat/telas-design-system`
+**Branch/PR:** `feat/telas-design-system` — PR #24 (merge squash em `main`)
 **Referências:** briefing de Design System Premium aprovado pelo PO em 29/12/2026; `workspace/approvals/APROVACAO_DESIGN_SYSTEM_v1.0.md`; ADR-015; `docs/design/DESIGN_SYSTEM.md`; ADR-009; ADR-008
 
 ## 1. Escopo executado (somente Etapa C)
@@ -103,9 +103,12 @@ Entregas: shell (sidebar desktop, topbar, bottom nav mobile, drawer Sheet, skip-
 - Formulários de upload/substituição/exclusão/download/retry e painel de indexação mantiveram lógica e componentes; apenas páginas e estados visuais ao redor foram migrados (mudanças de markup mínimo).
 - Mantidas as pendências já registradas: CORS do Storage não verificado; E2E/QA visual com Playwright pendente (Etapa E); Sentry sem DSN (PL-01); PL-09 LGPD antes de dados reais; sem streaming de IA.
 
-## 6. Deploy de produção (Vercel) — pendente de registro
+## 6. Deploy de produção (Vercel) — executado
 
-- Será registrado após o merge do PR em `main` e a conclusão do deploy automático, com id/estado/URL e validações HTTP em produção.
+- **CI do PR #24:** checks `Qualidade (format, lint, tipos, unit, build)` e `Vercel` concluídos com **sucesso**; `Banco local (Supabase + pgTAP)` e `E2E (Playwright)` condicionais ignorados (sem alterações de banco/E2E).
+- **Merge:** PR #24 integrado em `main` via squash — commit `5eb7940978a01905b804ba5bb17d8dc501f74172`.
+- **Deploy automático de produção:** `dpl_EoYQmBLfxaT76Kes9Q2duX7Em6sx` — **READY**, `target: production`, commit `5eb7940` (`main`); URL `https://trygg-condo-tech-fc7c6n6yf-ejulian.vercel.app`; aliases `https://trygg-condo-tech.vercel.app` (+ `-ejulian`/`-git-main-ejulian`). Build concluído sem erros.
+- **Validações HTTP em `https://trygg-condo-tech.vercel.app`:** `/` 200 (landing com marca “Síndico Assistente IA”), `/login` 200, `/cadastro` 200, `/recuperar-senha` 200, `/icon.svg` 200; `/painel` 307, `/condominios` 307, `/perfil` 307, `/design-system` 307, `/condominios/<id>/documentos` 307 e `/condominios/<id>/assistente` 307 (proteção de autenticação). Headers de segurança presentes (HSTS, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`); `x-powered-by` ausente.
 
 ## 7. Pendências para as próximas etapas
 
