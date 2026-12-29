@@ -146,6 +146,12 @@ export default async function CondominiumDetailsPage({ params }: CondominiumDeta
       </Card>
 
       <div className="max-w-2xl">
+        <Button asChild>
+          <Link href={`/condominios/${condominium.id}/documentos`}>Documentos do condomínio</Link>
+        </Button>
+      </div>
+
+      <div className="max-w-2xl">
         <CondominiumForm
           mode="edit"
           condominium={{

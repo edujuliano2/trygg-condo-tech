@@ -21,6 +21,13 @@ export type AppErrorCode =
   | "ROLE_DENIED"
   | "FORBIDDEN"
   | "NOT_FOUND"
+  | "DOCUMENT_NOT_FOUND"
+  | "FILE_TYPE_NOT_ALLOWED"
+  | "FILE_TOO_LARGE"
+  | "FILE_CONTENT_MISMATCH"
+  | "STORAGE_QUOTA_EXCEEDED"
+  | "STORAGE_UNAVAILABLE"
+  | "UPLOAD_CONFIRMATION_FAILED"
   | "CONFLICT"
   | "NO_ORGANIZATION"
   | "SERVICE_UNAVAILABLE"
@@ -42,6 +49,15 @@ export const ERROR_MESSAGES = {
   RATE_LIMITED: "Muitas tentativas. Aguarde alguns instantes e tente novamente.",
   ROLE_DENIED: "Você não tem permissão para esta operação.",
   NOT_FOUND: "Condomínio não encontrado.",
+  DOCUMENT_NOT_FOUND: "Documento não encontrado.",
+  FILE_TYPE_NOT_ALLOWED:
+    "Formato de arquivo não permitido. Envie PDF, DOCX, XLSX, PPTX, TXT, PNG ou JPG/JPEG.",
+  FILE_TOO_LARGE: "O arquivo excede o tamanho máximo permitido de 20 MB.",
+  FILE_CONTENT_MISMATCH: "O conteúdo do arquivo não corresponde ao formato informado.",
+  STORAGE_QUOTA_EXCEEDED: "Limite de armazenamento da organização (5 GB) atingido.",
+  STORAGE_UNAVAILABLE:
+    "O armazenamento de arquivos está indisponível no momento. Tente novamente em instantes.",
+  UPLOAD_CONFIRMATION_FAILED: "Não foi possível confirmar o envio do arquivo. Tente novamente.",
   CONFLICT: "Registro duplicado.",
   UNAUTHENTICATED: "Sua sessão expirou. Entre novamente.",
   NO_ORGANIZATION: "Não foi possível carregar sua organização. Entre novamente.",
@@ -83,6 +99,13 @@ const DEFAULT_STATUS: Record<AppErrorCode, number> = {
   ROLE_DENIED: 403,
   FORBIDDEN: 403,
   NOT_FOUND: 404,
+  DOCUMENT_NOT_FOUND: 404,
+  FILE_TYPE_NOT_ALLOWED: 400,
+  FILE_TOO_LARGE: 400,
+  FILE_CONTENT_MISMATCH: 400,
+  STORAGE_QUOTA_EXCEEDED: 400,
+  STORAGE_UNAVAILABLE: 503,
+  UPLOAD_CONFIRMATION_FAILED: 400,
   CONFLICT: 409,
   NO_ORGANIZATION: 500,
   SERVICE_UNAVAILABLE: 503,
@@ -103,6 +126,13 @@ const DEFAULT_USER_MESSAGE: Record<AppErrorCode, string> = {
   ROLE_DENIED: ERROR_MESSAGES.ROLE_DENIED,
   FORBIDDEN: ERROR_MESSAGES.ROLE_DENIED,
   NOT_FOUND: ERROR_MESSAGES.NOT_FOUND,
+  DOCUMENT_NOT_FOUND: ERROR_MESSAGES.DOCUMENT_NOT_FOUND,
+  FILE_TYPE_NOT_ALLOWED: ERROR_MESSAGES.FILE_TYPE_NOT_ALLOWED,
+  FILE_TOO_LARGE: ERROR_MESSAGES.FILE_TOO_LARGE,
+  FILE_CONTENT_MISMATCH: ERROR_MESSAGES.FILE_CONTENT_MISMATCH,
+  STORAGE_QUOTA_EXCEEDED: ERROR_MESSAGES.STORAGE_QUOTA_EXCEEDED,
+  STORAGE_UNAVAILABLE: ERROR_MESSAGES.STORAGE_UNAVAILABLE,
+  UPLOAD_CONFIRMATION_FAILED: ERROR_MESSAGES.UPLOAD_CONFIRMATION_FAILED,
   CONFLICT: ERROR_MESSAGES.CONFLICT,
   NO_ORGANIZATION: ERROR_MESSAGES.NO_ORGANIZATION,
   SERVICE_UNAVAILABLE: ERROR_MESSAGES.GENERIC,
@@ -411,6 +441,10 @@ export function mapDatabaseError(
 
   if (code === "23514" || code === "23503" || code === "23502") {
     return new AppError("VALIDATION_ERROR", { cause: error });
+  }
+
+  if (message.includes("storage_quota_exceeded")) {
+    return new AppError("STORAGE_QUOTA_EXCEEDED", { cause: error });
   }
 
   if (message.includes("database error") || code === "p0001") {
