@@ -169,7 +169,13 @@ function isNetworkFailure(error: SupabaseLikeError): boolean {
 }
 
 export type AuthErrorContext =
-  "generic" | "signup" | "login" | "password_recovery" | "password_reset";
+  | "generic"
+  | "signup"
+  | "login"
+  | "password_recovery"
+  | "password_reset"
+  | "password_change"
+  | "email_change";
 
 /**
  * Mapeia erros do Supabase Auth para AppError com mensagem segura em pt-BR.
@@ -282,6 +288,14 @@ export function mapAuthError(
       return new AppError("TOKEN_INVALID", { cause: error });
     }
 
+    if (code === "same_password" || message.includes("same password")) {
+      return new AppError("VALIDATION_ERROR", {
+        userMessage: "A nova senha deve ser diferente da senha atual.",
+        fieldErrors: { password: ["A nova senha deve ser diferente da senha atual."] },
+        cause: error,
+      });
+    }
+
     if (code === "weak_password" || message.includes("password")) {
       return new AppError("WEAK_PASSWORD", {
         userMessage: ERROR_MESSAGES.WEAK_PASSWORD,
@@ -290,12 +304,69 @@ export function mapAuthError(
       });
     }
 
+    if (status >= 500) {
+      return new AppError("SERVICE_UNAVAILABLE", { cause: error });
+    }
+
+    return new AppError("UNKNOWN", { cause: error });
+  }
+
+  if (context === "password_change") {
     if (code === "same_password" || message.includes("same password")) {
       return new AppError("VALIDATION_ERROR", {
         userMessage: "A nova senha deve ser diferente da senha atual.",
-        fieldErrors: { password: ["A nova senha deve ser diferente da senha atual."] },
+        fieldErrors: { newPassword: ["A nova senha deve ser diferente da senha atual."] },
         cause: error,
       });
+    }
+
+    if (code === "weak_password" || message.includes("password")) {
+      return new AppError("WEAK_PASSWORD", {
+        userMessage: ERROR_MESSAGES.WEAK_PASSWORD,
+        fieldErrors: { newPassword: [ERROR_MESSAGES.WEAK_PASSWORD] },
+        cause: error,
+      });
+    }
+
+    if (status === 401) {
+      return new AppError("UNAUTHENTICATED", { cause: error });
+    }
+
+    if (status >= 500) {
+      return new AppError("SERVICE_UNAVAILABLE", { cause: error });
+    }
+
+    return new AppError("UNKNOWN", { cause: error });
+  }
+
+  if (context === "email_change") {
+    if (
+      code === "email_exists" ||
+      code === "user_already_exists" ||
+      message.includes("already registered") ||
+      message.includes("already exists")
+    ) {
+      return new AppError("VALIDATION_ERROR", {
+        userMessage: "Não foi possível usar este e-mail.",
+        fieldErrors: { newEmail: ["Não foi possível usar este e-mail."] },
+        cause: error,
+      });
+    }
+
+    if (
+      code === "email_address_invalid" ||
+      code === "validation_failed" ||
+      message.includes("invalid email") ||
+      message.includes("unable to validate email")
+    ) {
+      return new AppError("VALIDATION_ERROR", {
+        fieldErrors: { newEmail: [ERROR_MESSAGES.INVALID_EMAIL] },
+        cause: error,
+      });
+    }
+
+    if (status === 401) {
+      return new AppError("UNAUTHENTICATED", { cause: error });
     }
 
     if (status >= 500) {

@@ -114,6 +114,56 @@ describe("mapAuthError", () => {
     expect(error.userMessage).toMatch(/diferente da senha atual/i);
   });
 
+  it("dá prioridade a same_password mesmo quando a mensagem contém 'password'", () => {
+    const resetError = mapAuthError(
+      {
+        code: "same_password",
+        status: 422,
+        message: "New password should be different from the old password.",
+      },
+      "password_reset",
+    );
+    expect(resetError.code).toBe("VALIDATION_ERROR");
+
+    const changeError = mapAuthError(
+      {
+        code: "same_password",
+        status: 422,
+        message: "New password should be different from the old password.",
+      },
+      "password_change",
+    );
+    expect(changeError.code).toBe("VALIDATION_ERROR");
+    expect(changeError.fieldErrors?.newPassword?.[0]).toMatch(/diferente da senha atual/i);
+  });
+
+  it("mapeia erros de alteração de senha (password_change)", () => {
+    const weak = mapAuthError({ code: "weak_password", status: 422 }, "password_change");
+    expect(weak.code).toBe("WEAK_PASSWORD");
+    expect(weak.fieldErrors?.newPassword?.[0]).toBe(ERROR_MESSAGES.WEAK_PASSWORD);
+
+    const unauthenticated = mapAuthError({ status: 401 }, "password_change");
+    expect(unauthenticated.code).toBe("UNAUTHENTICATED");
+
+    const unavailable = mapAuthError({ status: 503 }, "password_change");
+    expect(unavailable.code).toBe("SERVICE_UNAVAILABLE");
+  });
+
+  it("mapeia erros de alteração de e-mail (email_change)", () => {
+    const exists = mapAuthError(
+      { code: "email_exists", status: 422, message: "already registered" },
+      "email_change",
+    );
+    expect(exists.code).toBe("VALIDATION_ERROR");
+    expect(exists.fieldErrors?.newEmail?.[0]).toBe("Não foi possível usar este e-mail.");
+
+    const invalid = mapAuthError({ code: "email_address_invalid" }, "email_change");
+    expect(invalid.fieldErrors?.newEmail?.[0]).toBe(ERROR_MESSAGES.INVALID_EMAIL);
+
+    const unauthenticated = mapAuthError({ status: 401 }, "email_change");
+    expect(unauthenticated.code).toBe("UNAUTHENTICATED");
+  });
+
   it("mapeia erro 5xx genérico para indisponibilidade", () => {
     const error = mapAuthError({ status: 503, message: "Service unavailable" }, "generic");
     expect(error.code).toBe("SERVICE_UNAVAILABLE");
