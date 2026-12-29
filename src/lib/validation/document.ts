@@ -115,6 +115,23 @@ export const confirmDocumentUploadSchema = z
   })
   .superRefine(refineAllowedFile);
 
+export const prepareDocumentReplaceSchema = z
+  .object({
+    condominiumId: documentUuidSchema,
+    documentId: documentUuidSchema,
+    ...fileFields,
+  })
+  .superRefine(refineAllowedFile);
+
+export const confirmDocumentReplaceSchema = z
+  .object({
+    condominiumId: documentUuidSchema,
+    documentId: documentUuidSchema,
+    storagePath: documentStoragePathSchema,
+    ...fileFields,
+  })
+  .superRefine(refineAllowedFile);
+
 export const documentActionIdsSchema = z.object({
   condominiumId: documentUuidSchema,
   documentId: documentUuidSchema,

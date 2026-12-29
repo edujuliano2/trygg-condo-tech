@@ -2,10 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   createDocumentRecord,
+  deleteDocumentRecord,
   getCondominiumForOrganization,
   getDocumentForCondominium,
   getOrganizationStorageUsage,
   listDocumentsForCondominium,
+  updateDocumentFileRecord,
 } from "@/server/documents/service";
 
 const ORG = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
@@ -234,6 +236,66 @@ describe("createDocumentRecord", () => {
     ).rejects.toMatchObject({
       code: "STORAGE_QUOTA_EXCEEDED",
       userMessage: "Limite de armazenamento da organização (5 GB) atingido.",
+    });
+  });
+});
+
+describe("updateDocumentFileRecord / deleteDocumentRecord", () => {
+  beforeEach(() => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+  });
+
+  it("atualiza apenas campos do arquivo escopados por id e condom?nio", async () => {
+    const maybeSingle = vi.fn().mockResolvedValue({ data: { id: DOC }, error: null });
+    const select = vi.fn(() => ({ maybeSingle }));
+    const secondEq = vi.fn(() => ({ select }));
+    const firstEq = vi.fn(() => ({ eq: secondEq }));
+    const update = vi.fn(() => ({ eq: firstEq }));
+    const from = vi.fn(() => ({ update }));
+
+    const updated = await updateDocumentFileRecord({ from } as never, CONDO, DOC, {
+      storagePath: `${ORG}/${CONDO}/${DOC}/novo.pdf`,
+      originalFilename: "novo.pdf",
+      mimeType: "application/pdf",
+      sizeBytes: 2048,
+    });
+
+    expect(updated).toBe(true);
+    expect(update).toHaveBeenCalledWith({
+      storage_path: `${ORG}/${CONDO}/${DOC}/novo.pdf`,
+      original_filename: "novo.pdf",
+      mime_type: "application/pdf",
+      size_bytes: 2048,
+    });
+    expect(firstEq).toHaveBeenCalledWith("id", DOC);
+    expect(secondEq).toHaveBeenCalledWith("condominium_id", CONDO);
+  });
+
+  it("exclui registro escopado e mapeia erro", async () => {
+    const maybeSingle = vi.fn().mockResolvedValue({ data: { id: DOC }, error: null });
+    const select = vi.fn(() => ({ maybeSingle }));
+    const secondEq = vi.fn(() => ({ select }));
+    const firstEq = vi.fn(() => ({ eq: secondEq }));
+    const del = vi.fn(() => ({ eq: firstEq }));
+    const from = vi.fn(() => ({ delete: del }));
+
+    await expect(deleteDocumentRecord({ from } as never, CONDO, DOC)).resolves.toBe(true);
+    expect(del).toHaveBeenCalledTimes(1);
+
+    const failingMaybe = vi
+      .fn()
+      .mockResolvedValue({ data: null, error: { code: "42501", message: "permission denied" } });
+    const failingSelect = vi.fn(() => ({ maybeSingle: failingMaybe }));
+    const failingEq2 = vi.fn(() => ({ select: failingSelect }));
+    const failingEq1 = vi.fn(() => ({ eq: failingEq2 }));
+    const failingDel = vi.fn(() => ({ eq: failingEq1 }));
+    const failingFrom = vi.fn(() => ({ delete: failingDel }));
+
+    await expect(
+      deleteDocumentRecord({ from: failingFrom } as never, CONDO, DOC),
+    ).rejects.toMatchObject({
+      code: "FORBIDDEN",
     });
   });
 });

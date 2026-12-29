@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { DocumentDeleteButton } from "@/components/documents/document-delete-button";
 import { DocumentDownloadButton } from "@/components/documents/document-download-button";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatFileSize, getDocumentTypeLabel } from "@/lib/documents/file-types";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -142,8 +144,20 @@ export default async function DocumentDetailsPage({ params }: DocumentDetailsPag
         </CardContent>
       </Card>
 
-      <div className="max-w-2xl">
-        <DocumentDownloadButton condominiumId={condominiumId} documentId={documentId} />
+      <div className="flex max-w-2xl flex-col gap-3">
+        <div className="flex flex-wrap items-start gap-3">
+          <DocumentDownloadButton condominiumId={condominiumId} documentId={documentId} />
+          <Button asChild variant="outline">
+            <Link href={`/condominios/${condominiumId}/documentos/${documentId}/substituir`}>
+              Substituir documento
+            </Link>
+          </Button>
+        </div>
+        <DocumentDeleteButton
+          condominiumId={condominiumId}
+          documentId={documentId}
+          documentTitle={document.title}
+        />
       </div>
     </main>
   );
