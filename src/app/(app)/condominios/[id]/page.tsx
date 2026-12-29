@@ -145,9 +145,12 @@ export default async function CondominiumDetailsPage({ params }: CondominiumDeta
         </CardContent>
       </Card>
 
-      <div className="max-w-2xl">
+      <div className="flex max-w-2xl flex-wrap gap-3">
         <Button asChild>
           <Link href={`/condominios/${condominium.id}/documentos`}>Documentos do condomínio</Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link href={`/condominios/${condominium.id}/assistente`}>Assistente de IA</Link>
         </Button>
       </div>
 
