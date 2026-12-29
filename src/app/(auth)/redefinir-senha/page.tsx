@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AlertTriangle } from "lucide-react";
 
 import { ResetPasswordForm } from "@/components/auth/reset-password-form";
 import { Button } from "@/components/ui/button";
@@ -42,22 +43,25 @@ export default async function ResetPasswordPage({ searchParams }: ResetPasswordP
   if (!hasSession) {
     return (
       <main>
-        <Card>
-          <CardHeader>
-            <CardTitle>Link inválido ou expirado</CardTitle>
+        <Card className="shadow-md">
+          <CardHeader className="gap-2">
+            <div className="flex size-11 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+              <AlertTriangle className="size-5" aria-hidden="true" />
+            </div>
+            <CardTitle className="text-xl">Link inválido ou expirado</CardTitle>
             <CardDescription>O link de recuperação de senha é inválido ou expirou.</CardDescription>
           </CardHeader>
           <CardContent className="text-sm text-muted-foreground">
             <p>Sua senha não foi alterada. Solicite um novo link para redefinir a senha.</p>
           </CardContent>
-          <CardFooter className="mt-6 flex flex-col gap-3">
-            <Button asChild className="w-full">
+          <CardFooter className="mt-6 flex flex-col gap-4">
+            <Button asChild size="lg" className="w-full">
               <Link href="/recuperar-senha">Solicitar novo link</Link>
             </Button>
-            <p className="text-center text-xs text-muted-foreground">
+            <p className="text-center text-sm text-muted-foreground">
               <Link
                 href="/login"
-                className="font-medium text-foreground underline-offset-4 hover:underline"
+                className="font-medium text-foreground underline-offset-4 hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
               >
                 Voltar para o login
               </Link>

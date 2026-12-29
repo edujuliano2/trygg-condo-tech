@@ -1,16 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { Building2, Plus } from "lucide-react";
 
+import { CondominiumSearchList } from "@/components/condominiums/condominium-search-list";
+import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
+import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getAuthContext } from "@/server/auth/get-auth-context";
 import { listCondominiums, type CondominiumListItem } from "@/server/condominiums/service";
@@ -36,76 +32,43 @@ export default async function CondominiumsPage() {
 
   return (
     <main className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Condomínios</h1>
-          <p className="text-sm text-muted-foreground">
+      <PageHeader
+        title="Condomínios"
+        description={
+          <>
             Condomínios da organização{" "}
             <span className="font-medium text-foreground">{context.organization.name}</span>.
-          </p>
-        </div>
-
-        <Button asChild>
-          <Link href="/condominios/novo">Novo condomínio</Link>
-        </Button>
-      </div>
+          </>
+        }
+        actions={
+          <Button asChild>
+            <Link href="/condominios/novo">
+              <Plus className="size-4" aria-hidden="true" />
+              Novo condomínio
+            </Link>
+          </Button>
+        }
+      />
 
       {loadFailed ? (
-        <Card className="max-w-2xl">
-          <CardHeader>
-            <CardTitle>Não foi possível carregar os condomínios</CardTitle>
-            <CardDescription>
-              Ocorreu uma falha ao buscar a lista agora. Nenhuma alteração foi realizada.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="text-sm text-muted-foreground">
-            <p>Tente novamente em instantes.</p>
-          </CardContent>
-          <CardFooter className="mt-6">
-            <Button asChild>
-              <Link href="/condominios">Tentar novamente</Link>
-            </Button>
-          </CardFooter>
-        </Card>
+        <ErrorState
+          title="Não foi possível carregar os condomínios"
+          description="Ocorreu uma falha ao buscar a lista agora. Nenhuma alteração foi realizada."
+          retryHref="/condominios"
+        />
       ) : condominiums.length === 0 ? (
-        <Card className="max-w-2xl">
-          <CardHeader>
-            <CardTitle>Nenhum condomínio cadastrado</CardTitle>
-            <CardDescription>
-              Comece cadastrando o primeiro condomínio da sua organização.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="text-sm text-muted-foreground">
-            <p>Você poderá cadastrar e editar os condomínios administrados pela sua organização.</p>
-          </CardContent>
-          <CardFooter className="mt-6">
+        <EmptyState
+          icon={<Building2 />}
+          title="Nenhum condomínio cadastrado"
+          description="Comece cadastrando o primeiro condomínio da sua organização para organizar documentos e usar o assistente."
+          action={
             <Button asChild>
               <Link href="/condominios/novo">Cadastrar condomínio</Link>
             </Button>
-          </CardFooter>
-        </Card>
+          }
+        />
       ) : (
-        <ul className="grid max-w-3xl gap-3">
-          {condominiums.map((condominium) => (
-            <li key={condominium.id}>
-              <Link
-                href={`/condominios/${condominium.id}`}
-                className="flex items-center justify-between gap-4 rounded-xl border bg-card p-4 shadow-sm transition-colors hover:bg-accent/50 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
-              >
-                <span className="flex min-w-0 flex-col gap-1">
-                  <span className="truncate font-medium">{condominium.name}</span>
-                  <span className="truncate text-sm text-muted-foreground">
-                    {condominium.address ?? "Endereço não informado"}
-                  </span>
-                </span>
-                <span className="flex shrink-0 items-center gap-1 text-sm text-muted-foreground">
-                  Ver detalhes
-                  <ChevronRight className="size-4" aria-hidden="true" />
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <CondominiumSearchList condominiums={condominiums} />
       )}
     </main>
   );

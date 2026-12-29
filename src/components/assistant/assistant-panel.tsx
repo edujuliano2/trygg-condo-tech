@@ -2,30 +2,37 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { Send, Sparkles } from "lucide-react";
 
 import { askAssistantQuestionAction } from "@/app/(app)/condominios/[id]/assistente/actions";
-import { CitationList } from "@/components/assistant/citation-list";
+import { ChatMessage } from "@/components/assistant/chat-message";
+import { SuggestedAction } from "@/components/assistant/suggested-action";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ASSISTANT_MAX_QUESTION_CHARS } from "@/lib/assistant/constants";
-import { cn } from "@/lib/utils";
 import type { AiUsageSummary, AssistantMessageView } from "@/server/assistant/types";
 
-interface AssistantChatProps {
+interface AssistantPanelProps {
   condominiumId: string;
   conversationId: string | null;
   initialMessages: AssistantMessageView[];
   usage: AiUsageSummary | null;
 }
 
-export function AssistantChat({
+const SUGGESTED_QUESTIONS = [
+  "Qual o horário de funcionamento da portaria?",
+  "Quais são as regras de mudança?",
+  "Como solicitar reserva de área comum?",
+] as const;
+
+export function AssistantPanel({
   condominiumId,
   conversationId,
   initialMessages,
   usage,
-}: AssistantChatProps) {
+}: AssistantPanelProps) {
   const router = useRouter();
   const [messages, setMessages] = useState<AssistantMessageView[]>(initialMessages);
   const [activeConversationId, setActiveConversationId] = useState<string | null>(conversationId);
@@ -35,12 +42,31 @@ export function AssistantChat({
   const endRef = useRef<HTMLDivElement | null>(null);
 
   const trimmedQuestion = question.trim();
-  const canSubmit = !isSending && trimmedQuestion.length > 0;
+  const limitReached = Boolean(
+    usage &&
+    (usage.userUsedHour >= usage.userLimitHour || usage.orgUsedMonth >= usage.orgLimitMonth),
+  );
+  const canSubmit = !isSending && !limitReached && trimmedQuestion.length > 0;
+
+  function handleSelectSuggestion(suggestion: string) {
+    setQuestion(suggestion);
+    setError(null);
+    window.requestAnimationFrame(() => {
+      document.getElementById("assistant-question")?.focus();
+    });
+  }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (isSending) {
+      return;
+    }
+
+    if (limitReached) {
+      setError(
+        "Você atingiu o limite de perguntas do assistente. Aguarde a renovação do limite para continuar.",
+      );
       return;
     }
 
@@ -96,18 +122,39 @@ export function AssistantChat({
   return (
     <section
       aria-label="Conversa com o assistente"
-      className="flex min-h-[420px] flex-col gap-4 rounded-xl border bg-card p-4 shadow-sm"
+      className="flex min-h-[480px] flex-col gap-4 rounded-lg border border-border bg-card p-4 shadow-sm sm:p-6"
+      data-slot="assistant-panel"
     >
       {messages.length === 0 ? (
-        <div className="flex flex-1 flex-col items-start justify-center gap-2 py-6 text-sm text-muted-foreground">
-          <p className="font-medium text-foreground">
-            Pergunte sobre os documentos deste condomínio
-          </p>
-          <p>
-            Ex.: “Qual o horário de funcionamento da portaria?” ou “Quais são as regras de
-            mudança?”. As respostas são geradas por IA com base apenas nos documentos indexados e
-            podem conter erros — confira sempre as fontes indicadas.
-          </p>
+        <div className="flex flex-1 flex-col items-start justify-center gap-4 py-4">
+          <div className="flex size-11 items-center justify-center rounded-full bg-muted text-copper">
+            <Sparkles className="size-5" aria-hidden="true" />
+          </div>
+          <div className="flex max-w-xl flex-col gap-1.5">
+            <p className="font-display text-lg font-semibold tracking-tight">
+              Pergunte sobre os documentos deste condomínio
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Ex.: “Qual o horário de funcionamento da portaria?” ou “Quais são as regras de
+              mudança?”. As respostas são geradas por IA com base apenas nos documentos indexados e
+              podem conter erros — confira sempre as fontes indicadas.
+            </p>
+          </div>
+          <div className="flex flex-col gap-2">
+            <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+              Sugestões de pergunta
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {SUGGESTED_QUESTIONS.map((suggestion) => (
+                <SuggestedAction
+                  key={suggestion}
+                  question={suggestion}
+                  onSelect={handleSelectSuggestion}
+                  disabled={isSending || limitReached}
+                />
+              ))}
+            </div>
+          </div>
         </div>
       ) : (
         <ol
@@ -118,27 +165,7 @@ export function AssistantChat({
           className="flex flex-col gap-4"
         >
           {messages.map((message) => (
-            <li
-              key={message.id}
-              className={message.role === "user" ? "flex justify-end" : "flex justify-start"}
-            >
-              <article
-                className={cn(
-                  "max-w-[92%] rounded-xl border px-4 py-3 text-sm sm:max-w-[85%]",
-                  message.role === "user"
-                    ? "border-primary/20 bg-primary text-primary-foreground"
-                    : "bg-muted/40",
-                )}
-              >
-                <p className="mb-1 text-xs font-medium tracking-wide uppercase opacity-80">
-                  {message.role === "user" ? "Você" : "Assistente (IA)"}
-                </p>
-                <p className="break-words whitespace-pre-line">{message.content}</p>
-                {message.role === "assistant" ? (
-                  <CitationList condominiumId={condominiumId} citations={message.citations} />
-                ) : null}
-              </article>
-            </li>
+            <ChatMessage key={message.id} condominiumId={condominiumId} message={message} />
           ))}
         </ol>
       )}
@@ -151,6 +178,15 @@ export function AssistantChat({
         </p>
       ) : null}
 
+      {limitReached ? (
+        <Alert variant="warning">
+          <AlertDescription>
+            Limite de perguntas atingido neste período. Aguarde a renovação do limite para enviar
+            novas perguntas.
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
       {error ? (
         <Alert variant="destructive">
           <AlertDescription>{error} Sua pergunta foi mantida no campo abaixo.</AlertDescription>
@@ -160,7 +196,7 @@ export function AssistantChat({
       <form
         noValidate
         onSubmit={handleSubmit}
-        className="mt-auto flex flex-col gap-2 border-t pt-4"
+        className="mt-auto flex flex-col gap-2 border-t border-border pt-4"
         aria-busy={isSending}
       >
         <Label htmlFor="assistant-question">Pergunta</Label>
@@ -192,6 +228,7 @@ export function AssistantChat({
               : null}
           </p>
           <Button type="submit" disabled={!canSubmit}>
+            <Send className="size-4" aria-hidden="true" />
             {isSending
               ? "Enviando..."
               : error && trimmedQuestion.length > 0

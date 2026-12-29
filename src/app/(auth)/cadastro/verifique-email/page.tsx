@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MailCheck } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -18,9 +19,12 @@ export const metadata: Metadata = {
 export default function VerifyEmailPage() {
   return (
     <main>
-      <Card>
-        <CardHeader>
-          <CardTitle>Verifique seu e-mail</CardTitle>
+      <Card className="shadow-md">
+        <CardHeader className="gap-2">
+          <div className="flex size-11 items-center justify-center rounded-full bg-muted text-copper">
+            <MailCheck className="size-5" aria-hidden="true" />
+          </div>
+          <CardTitle className="text-xl">Verifique seu e-mail</CardTitle>
           <CardDescription>
             Enviamos um link de confirmação para o endereço informado no cadastro.
           </CardDescription>
@@ -32,8 +36,8 @@ export default function VerifyEmailPage() {
           </p>
           <p>Não encontrou o e-mail? Verifique também as pastas de spam ou lixo eletrônico.</p>
         </CardContent>
-        <CardFooter className="mt-6 flex flex-col gap-3">
-          <Button asChild className="w-full">
+        <CardFooter className="mt-6 flex flex-col gap-4">
+          <Button asChild size="lg" className="w-full">
             <Link href="/login">Ir para o login</Link>
           </Button>
         </CardFooter>

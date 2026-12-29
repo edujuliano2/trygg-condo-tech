@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { DocumentUploadForm } from "@/components/documents/document-upload-form";
+import { PageHeader } from "@/components/shared/page-header";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { documentUuidSchema } from "@/lib/validation/document";
 import { writeAuditLog } from "@/server/audit/audit-logger";
@@ -57,18 +58,22 @@ export default async function NewDocumentPage({ params }: NewDocumentPageProps) 
 
   return (
     <main className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-3">
         <Link
           href={`/condominios/${condominiumId}/documentos`}
-          className="text-xs text-muted-foreground underline-offset-4 hover:underline"
+          className="w-fit text-xs text-muted-foreground underline-offset-4 hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
         >
           ← Voltar para documentos
         </Link>
-        <h1 className="text-2xl font-semibold tracking-tight">Enviar documento</h1>
-        <p className="text-sm text-muted-foreground">
-          Envie um documento para{" "}
-          <span className="font-medium text-foreground">{condominium.name}</span>.
-        </p>
+        <PageHeader
+          title="Enviar documento"
+          description={
+            <>
+              Envie um documento para{" "}
+              <span className="font-medium text-foreground">{condominium.name}</span>.
+            </>
+          }
+        />
       </div>
 
       <div className="max-w-2xl">

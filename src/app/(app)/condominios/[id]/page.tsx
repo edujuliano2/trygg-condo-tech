@@ -1,22 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { FileText, FilePlus2, ShieldCheck } from "lucide-react";
 
+import { CondominiumContextHeader } from "@/components/condominiums/condominium-context-header";
 import { CondominiumForm } from "@/components/condominiums/condominium-form";
+import { DataList } from "@/components/shared/list-row";
+import { ErrorState } from "@/components/shared/error-state";
+import { SectionCard } from "@/components/shared/section-card";
+import { StatCard } from "@/components/shared/stat-card";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { formatDateTimePtBr } from "@/lib/format";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { condominiumIdSchema } from "@/lib/validation/condominium";
-import { writeAuditLog } from "@/server/audit/audit-logger";
 import { AUDIT_ACTIONS } from "@/server/audit/events";
+import { writeAuditLog } from "@/server/audit/audit-logger";
 import { getAuthContext } from "@/server/auth/get-auth-context";
+import { getCondominiumIndexingSummary } from "@/server/assistant/service";
+import type { CondominiumIndexingSummary } from "@/server/assistant/types";
 import { getCondominiumById, type CondominiumRow } from "@/server/condominiums/service";
 
 export const metadata: Metadata = {
@@ -28,6 +29,15 @@ export const dynamic = "force-dynamic";
 interface CondominiumDetailsPageProps {
   params: Promise<{ id: string }>;
 }
+
+const EMPTY_SUMMARY: CondominiumIndexingSummary = {
+  indexed: 0,
+  pending: 0,
+  indexing: 0,
+  failed: 0,
+  notIndexed: 0,
+  total: 0,
+};
 
 export default async function CondominiumDetailsPage({ params }: CondominiumDetailsPageProps) {
   const { id: rawId } = await params;
@@ -41,11 +51,16 @@ export default async function CondominiumDetailsPage({ params }: CondominiumDeta
 
   const condominiumId = idResult.data;
   let condominium: CondominiumRow | null = null;
+  let summary: CondominiumIndexingSummary = EMPTY_SUMMARY;
   let loadFailed = false;
 
   try {
     const supabase = await createSupabaseServerClient();
     condominium = await getCondominiumById(supabase, context.organization.id, condominiumId);
+
+    if (condominium) {
+      summary = await getCondominiumIndexingSummary(supabase, condominiumId);
+    }
   } catch {
     loadFailed = true;
   }
@@ -53,32 +68,16 @@ export default async function CondominiumDetailsPage({ params }: CondominiumDeta
   if (loadFailed) {
     return (
       <main className="flex flex-col gap-6">
-        <div className="flex flex-col gap-1">
-          <Link
-            href="/condominios"
-            className="text-xs text-muted-foreground underline-offset-4 hover:underline"
-          >
-            ← Voltar para condomínios
-          </Link>
-          <h1 className="text-2xl font-semibold tracking-tight">Detalhes do condomínio</h1>
-        </div>
-
-        <Card className="max-w-2xl">
-          <CardHeader>
-            <CardTitle>Não foi possível carregar o condomínio</CardTitle>
-            <CardDescription>
-              Ocorreu uma falha ao buscar os dados agora. Nenhuma alteração foi realizada.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="text-sm text-muted-foreground">
-            <p>Tente novamente em instantes.</p>
-          </CardContent>
-          <CardFooter className="mt-6">
-            <Button asChild>
-              <Link href={`/condominios/${condominiumId}`}>Tentar novamente</Link>
+        <ErrorState
+          title="Não foi possível carregar o condomínio"
+          description="Ocorreu uma falha ao buscar os dados agora. Nenhuma alteração foi realizada."
+          retryHref={`/condominios/${condominiumId}`}
+          action={
+            <Button asChild variant="outline">
+              <Link href="/condominios">Voltar para condomínios</Link>
             </Button>
-          </CardFooter>
-        </Card>
+          }
+        />
       </main>
     );
   }
@@ -102,57 +101,70 @@ export default async function CondominiumDetailsPage({ params }: CondominiumDeta
     notFound();
   }
 
+  const pendingAttention = summary.pending + summary.indexing + summary.failed;
+
   return (
     <main className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <Link
-          href="/condominios"
-          className="text-xs text-muted-foreground underline-offset-4 hover:underline"
-        >
-          ← Voltar para condomínios
-        </Link>
-        <h1 className="text-2xl font-semibold tracking-tight break-words">{condominium.name}</h1>
-        <p className="text-sm text-muted-foreground">
-          Informações individualizadas deste condomínio na organização{" "}
-          <span className="font-medium text-foreground">{context.organization.name}</span>.
-        </p>
+      <CondominiumContextHeader
+        condominiumId={condominium.id}
+        condominiumName={condominium.name}
+        active="overview"
+        actions={
+          <Button asChild>
+            <Link href={`/condominios/${condominium.id}/documentos/novo`}>
+              <FilePlus2 className="size-4" aria-hidden="true" />
+              Enviar documento
+            </Link>
+          </Button>
+        }
+      />
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <StatCard
+          label="Documentos"
+          value={summary.total}
+          icon={<FileText />}
+          hint="Neste condomínio"
+        />
+        <StatCard
+          label="Indexados"
+          value={summary.indexed}
+          icon={<ShieldCheck />}
+          hint="Disponíveis para o assistente"
+        />
+        <StatCard
+          label="Pendências"
+          value={pendingAttention}
+          icon={<FilePlus2 />}
+          hint={
+            pendingAttention > 0
+              ? `${summary.pending + summary.indexing} em indexação · ${summary.failed} com falha`
+              : "Nenhuma pendência de indexação"
+          }
+        />
       </div>
 
-      <Card className="max-w-2xl">
-        <CardHeader>
-          <CardTitle>Informações</CardTitle>
-          <CardDescription>Dados cadastrais atuais do condomínio.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <dl className="grid gap-4">
-            <div className="flex flex-col gap-1">
-              <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                Nome
-              </dt>
-              <dd className="text-sm font-medium break-words">{condominium.name}</dd>
-            </div>
-            <div className="flex flex-col gap-1">
-              <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                Endereço
-              </dt>
-              <dd className="text-sm break-words">
-                {condominium.address ?? (
-                  <span className="text-muted-foreground">Endereço não informado</span>
-                )}
-              </dd>
-            </div>
-          </dl>
-        </CardContent>
-      </Card>
-
-      <div className="flex max-w-2xl flex-wrap gap-3">
-        <Button asChild>
-          <Link href={`/condominios/${condominium.id}/documentos`}>Documentos do condomínio</Link>
-        </Button>
-        <Button asChild variant="outline">
-          <Link href={`/condominios/${condominium.id}/assistente`}>Assistente de IA</Link>
-        </Button>
-      </div>
+      <SectionCard
+        title="Informações do condomínio"
+        description="Dados cadastrais atuais e vínculo com a organização."
+      >
+        <DataList
+          items={[
+            { label: "Nome", value: condominium.name },
+            {
+              label: "Endereço",
+              value: condominium.address ?? (
+                <span className="text-muted-foreground">Endereço não informado</span>
+              ),
+            },
+            { label: "Organização", value: context.organization.name },
+            {
+              label: "Última atualização",
+              value: formatDateTimePtBr(condominium.updated_at),
+            },
+          ]}
+        />
+      </SectionCard>
 
       <div className="max-w-2xl">
         <CondominiumForm

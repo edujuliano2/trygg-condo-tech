@@ -1,24 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronRight } from "lucide-react";
+import { FilePlus2 } from "lucide-react";
 
+import { CondominiumContextHeader } from "@/components/condominiums/condominium-context-header";
 import { DocumentIndexingAutoRefresh } from "@/components/documents/document-indexing-auto-refresh";
-import { IndexingStatusBadge } from "@/components/documents/indexing-status-badge";
+import { DocumentList } from "@/components/documents/document-list";
+import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  DOCUMENT_PAGE_SIZE,
-  formatFileSize,
-  getDocumentTypeLabel,
-} from "@/lib/documents/file-types";
+import { DOCUMENT_PAGE_SIZE } from "@/lib/documents/file-types";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { documentUuidSchema } from "@/lib/validation/document";
 import { writeAuditLog } from "@/server/audit/audit-logger";
@@ -39,14 +30,6 @@ export const dynamic = "force-dynamic";
 interface DocumentsPageProps {
   params: Promise<{ id: string }>;
   searchParams: Promise<{ page?: string | string[] }>;
-}
-
-function formatDateTime(value: string): string {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return "—";
-  }
-  return date.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
 }
 
 export default async function DocumentsPage({ params, searchParams }: DocumentsPageProps) {
@@ -111,31 +94,16 @@ export default async function DocumentsPage({ params, searchParams }: DocumentsP
   if (loadFailed || !condominium) {
     return (
       <main className="flex flex-col gap-6">
-        <div className="flex flex-col gap-1">
-          <Link
-            href={`/condominios/${condominiumId}`}
-            className="text-xs text-muted-foreground underline-offset-4 hover:underline"
-          >
-            ← Voltar para o condomínio
-          </Link>
-          <h1 className="text-2xl font-semibold tracking-tight">Documentos</h1>
-        </div>
-        <Card className="max-w-2xl">
-          <CardHeader>
-            <CardTitle>Não foi possível carregar os documentos</CardTitle>
-            <CardDescription>
-              Ocorreu uma falha ao buscar a lista agora. Nenhuma alteração foi realizada.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="text-sm text-muted-foreground">
-            <p>Tente novamente em instantes.</p>
-          </CardContent>
-          <CardFooter className="mt-6">
-            <Button asChild>
-              <Link href={`/condominios/${condominiumId}/documentos`}>Tentar novamente</Link>
+        <ErrorState
+          title="Não foi possível carregar os documentos"
+          description="Ocorreu uma falha ao buscar a lista agora. Nenhuma alteração foi realizada."
+          retryHref={`/condominios/${condominiumId}/documentos`}
+          action={
+            <Button asChild variant="outline">
+              <Link href={`/condominios/${condominiumId}`}>Voltar para o condomínio</Link>
             </Button>
-          </CardFooter>
-        </Card>
+          }
+        />
       </main>
     );
   }
@@ -146,26 +114,19 @@ export default async function DocumentsPage({ params, searchParams }: DocumentsP
 
   return (
     <main className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <Link
-          href={`/condominios/${condominiumId}`}
-          className="text-xs text-muted-foreground underline-offset-4 hover:underline"
-        >
-          ← Voltar para o condomínio
-        </Link>
-      </div>
-
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Documentos</h1>
-          <p className="text-sm text-muted-foreground">
-            Documentos de <span className="font-medium text-foreground">{condominium.name}</span>.
-          </p>
-        </div>
-        <Button asChild>
-          <Link href={`/condominios/${condominiumId}/documentos/novo`}>Enviar documento</Link>
-        </Button>
-      </div>
+      <CondominiumContextHeader
+        condominiumId={condominiumId}
+        condominiumName={condominium.name}
+        active="documents"
+        actions={
+          <Button asChild>
+            <Link href={`/condominios/${condominiumId}/documentos/novo`}>
+              <FilePlus2 className="size-4" aria-hidden="true" />
+              Enviar documento
+            </Link>
+          </Button>
+        }
+      />
 
       {documents.some(
         (document) =>
@@ -178,59 +139,26 @@ export default async function DocumentsPage({ params, searchParams }: DocumentsP
       ) : null}
 
       {documents.length === 0 ? (
-        <Card className="max-w-2xl">
-          <CardHeader>
-            <CardTitle>Nenhum documento cadastrado</CardTitle>
-            <CardDescription>
-              Envie o primeiro documento deste condomínio para começar a organizar os arquivos.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="text-sm text-muted-foreground">
-            <p>
-              Formatos aceitos: PDF, DOCX, XLSX, PPTX, TXT, PNG e JPG/JPEG, até 20 MB por arquivo.
-            </p>
-          </CardContent>
-          <CardFooter className="mt-6">
+        <EmptyState
+          icon={<FilePlus2 />}
+          title="Nenhum documento cadastrado"
+          description="Envie o primeiro documento deste condomínio para começar a organizar os arquivos. Formatos aceitos: PDF, DOCX, XLSX, PPTX, TXT, PNG e JPG/JPEG, até 20 MB por arquivo."
+          action={
             <Button asChild>
               <Link href={`/condominios/${condominiumId}/documentos/novo`}>
                 Enviar primeiro documento
               </Link>
             </Button>
-          </CardFooter>
-        </Card>
+          }
+        />
       ) : (
         <>
-          <ul className="grid max-w-3xl gap-3">
-            {documents.map((document) => (
-              <li key={document.id}>
-                <Link
-                  href={`/condominios/${condominiumId}/documentos/${document.id}`}
-                  className="flex items-center justify-between gap-4 rounded-xl border bg-card p-4 shadow-sm transition-colors hover:bg-accent/50 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
-                >
-                  <span className="flex min-w-0 flex-col gap-1">
-                    <span className="flex min-w-0 flex-wrap items-center gap-2">
-                      <span className="truncate font-medium">{document.title}</span>
-                      <IndexingStatusBadge status={document.indexing_status} />
-                    </span>
-                    <span className="text-sm text-muted-foreground">
-                      {getDocumentTypeLabel(document.mime_type)} ·{" "}
-                      {formatFileSize(document.size_bytes)} · {formatDateTime(document.created_at)}{" "}
-                      · {document.uploaded_by_name}
-                    </span>
-                  </span>
-                  <span className="flex shrink-0 items-center gap-1 text-sm text-muted-foreground">
-                    Ver detalhes
-                    <ChevronRight className="size-4" aria-hidden="true" />
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <DocumentList condominiumId={condominiumId} documents={documents} />
 
           {totalPages > 1 ? (
             <nav
               aria-label="Paginação dos documentos"
-              className="flex max-w-3xl items-center justify-between gap-3 text-sm"
+              className="flex items-center justify-between gap-3 text-sm"
             >
               {hasPrevious ? (
                 <Button asChild variant="outline" size="sm">
