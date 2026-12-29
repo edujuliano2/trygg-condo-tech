@@ -92,4 +92,10 @@
   5. No detalhe do documento indexado, deve aparecer o botão “Ir para o Assistente”. Verifique também que os eventos `security.access_denied` de `view_document` não se repetem para novos uploads e que os logs `document.indexing_completed` mostram os tempos por etapa (`downloadMs`, `extractMs`, `chunkMs`, `embedMs`, `saveMs`).
 - Pendências já conhecidas seguem no parking lot (PL-09 LGPD/DPA antes de dados reais, CORS do Storage, E2E/browsers, Sentry etc.).
 
-**Status do ajuste:** `TESTED` (verificações locais e SQL executadas; deploy/validações de produção registrados no PR de fechamento).
+## 6. Deploy de produção (Vercel) — executado
+
+- **Deploy (auto-deploy após merge do PR #20 em `main`):** `dpl_Su9PueZrobRNhQP8NpPMcuxfENTb` — **READY**, `target: production`, commit `aa6262897fede7ebf73175013c5194db68ef5022`, branch `main`; URL `https://trygg-condo-tech-ft99ij38z-ejulian.vercel.app`; aliases `https://trygg-condo-tech.vercel.app` (+ `-ejulian`/`-git-main-ejulian`). Build concluído sem erros.
+- **Validações HTTP em `https://trygg-condo-tech.vercel.app`:** `/` 200, `/login` 200, `/cadastro` 200; `/perfil` 307 → login; `/condominios` 307 → login; `/condominios/<uuid>/documentos` 307 → login; `/condominios/<uuid>/assistente` 307 → login (sem vazar dados). Headers de segurança presentes (HSTS, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`); `x-powered-by` ausente.
+- **Validação funcional real (upload → indexação automática → assistente):** a ser executada pelo PO em produção conforme passo a passo da §5 (sessão autenticada/browser não disponíveis nesta sessão).
+
+**Status do ajuste:** `TESTED` (verificações locais e SQL executadas; deploy/validações de produção registrados acima).
