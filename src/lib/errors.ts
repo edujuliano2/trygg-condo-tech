@@ -30,6 +30,11 @@ export type AppErrorCode =
   | "UPLOAD_CONFIRMATION_FAILED"
   | "CONFLICT"
   | "NO_ORGANIZATION"
+  | "CONVERSATION_NOT_FOUND"
+  | "AI_NOT_CONFIGURED"
+  | "AI_NO_INDEXED_DOCUMENTS"
+  | "AI_USAGE_LIMIT_EXCEEDED"
+  | "AI_PROVIDER_UNAVAILABLE"
   | "SERVICE_UNAVAILABLE"
   | "UNKNOWN";
 
@@ -62,6 +67,13 @@ export const ERROR_MESSAGES = {
   UNAUTHENTICATED: "Sua sessão expirou. Entre novamente.",
   NO_ORGANIZATION: "Não foi possível carregar sua organização. Entre novamente.",
   INVALID_EMAIL: "Informe um e-mail válido.",
+  CONVERSATION_NOT_FOUND: "Conversa não encontrada.",
+  AI_NOT_CONFIGURED: "O assistente de IA não está configurado neste ambiente.",
+  AI_NO_INDEXED_DOCUMENTS:
+    "Este condomínio ainda não possui documentos indexados. Envie documentos em PDF, DOCX ou TXT e aguarde a indexação.",
+  AI_USAGE_LIMIT_EXCEEDED: "Limite de perguntas atingido. Tente novamente mais tarde.",
+  AI_PROVIDER_UNAVAILABLE:
+    "O assistente de IA está temporariamente indisponível. Sua pergunta foi mantida; tente novamente em instantes.",
 } as const;
 
 export type ActionFieldErrors = FieldErrors;
@@ -108,6 +120,11 @@ const DEFAULT_STATUS: Record<AppErrorCode, number> = {
   UPLOAD_CONFIRMATION_FAILED: 400,
   CONFLICT: 409,
   NO_ORGANIZATION: 500,
+  CONVERSATION_NOT_FOUND: 404,
+  AI_NOT_CONFIGURED: 503,
+  AI_NO_INDEXED_DOCUMENTS: 400,
+  AI_USAGE_LIMIT_EXCEEDED: 429,
+  AI_PROVIDER_UNAVAILABLE: 503,
   SERVICE_UNAVAILABLE: 503,
   UNKNOWN: 500,
 };
@@ -135,6 +152,11 @@ const DEFAULT_USER_MESSAGE: Record<AppErrorCode, string> = {
   UPLOAD_CONFIRMATION_FAILED: ERROR_MESSAGES.UPLOAD_CONFIRMATION_FAILED,
   CONFLICT: ERROR_MESSAGES.CONFLICT,
   NO_ORGANIZATION: ERROR_MESSAGES.NO_ORGANIZATION,
+  CONVERSATION_NOT_FOUND: ERROR_MESSAGES.CONVERSATION_NOT_FOUND,
+  AI_NOT_CONFIGURED: ERROR_MESSAGES.AI_NOT_CONFIGURED,
+  AI_NO_INDEXED_DOCUMENTS: ERROR_MESSAGES.AI_NO_INDEXED_DOCUMENTS,
+  AI_USAGE_LIMIT_EXCEEDED: ERROR_MESSAGES.AI_USAGE_LIMIT_EXCEEDED,
+  AI_PROVIDER_UNAVAILABLE: ERROR_MESSAGES.AI_PROVIDER_UNAVAILABLE,
   SERVICE_UNAVAILABLE: ERROR_MESSAGES.GENERIC,
   UNKNOWN: ERROR_MESSAGES.GENERIC,
 };

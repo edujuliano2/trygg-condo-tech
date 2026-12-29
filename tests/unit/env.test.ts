@@ -78,6 +78,46 @@ describe("parseServerEnv", () => {
     expect(env.SUPABASE_SERVICE_ROLE_KEY).toBeUndefined();
   });
 
+  it("trata variáveis opcionais de IA (defaults quando ausentes/vazias)", () => {
+    const env = parseServerEnv({ ...validServerEnv, OPENAI_API_KEY: "", OPENAI_CHAT_MODEL: "" });
+
+    expect(env.OPENAI_API_KEY).toBeUndefined();
+    expect(env.OPENAI_CHAT_MODEL).toBeUndefined();
+    expect(env.OPENAI_EMBEDDING_MODEL).toBeUndefined();
+    expect(env.AI_USER_HOURLY_LIMIT).toBeUndefined();
+    expect(env.AI_ORG_MONTHLY_LIMIT).toBeUndefined();
+    expect(env.AI_RETRIEVAL_TOP_K).toBeUndefined();
+    expect(env.AI_RETRIEVAL_MIN_SIMILARITY).toBeUndefined();
+  });
+
+  it("valida e converte parâmetros numéricos de IA", () => {
+    const env = parseServerEnv({
+      ...validServerEnv,
+      OPENAI_API_KEY: "placeholder-not-logged",
+      OPENAI_CHAT_MODEL: " gpt-4o-mini ",
+      AI_USER_HOURLY_LIMIT: "10",
+      AI_ORG_MONTHLY_LIMIT: "100",
+      AI_RETRIEVAL_TOP_K: "5",
+      AI_RETRIEVAL_MIN_SIMILARITY: "0.4",
+    });
+
+    expect(env.OPENAI_API_KEY).toBe("placeholder-not-logged");
+    expect(env.OPENAI_CHAT_MODEL).toBe("gpt-4o-mini");
+    expect(env.AI_USER_HOURLY_LIMIT).toBe(10);
+    expect(env.AI_ORG_MONTHLY_LIMIT).toBe(100);
+    expect(env.AI_RETRIEVAL_TOP_K).toBe(5);
+    expect(env.AI_RETRIEVAL_MIN_SIMILARITY).toBe(0.4);
+  });
+
+  it("rejeita parâmetros numéricos de IA fora dos limites", () => {
+    expect(() => parseServerEnv({ ...validServerEnv, AI_USER_HOURLY_LIMIT: "0" })).toThrow(
+      /AI_USER_HOURLY_LIMIT/,
+    );
+    expect(() => parseServerEnv({ ...validServerEnv, AI_RETRIEVAL_MIN_SIMILARITY: "1.5" })).toThrow(
+      /AI_RETRIEVAL_MIN_SIMILARITY/,
+    );
+  });
+
   it("exige APP_URL válida no servidor", () => {
     expect(() =>
       parseServerEnv({
