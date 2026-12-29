@@ -2,39 +2,41 @@ import Link from "next/link";
 
 import { ConversationDeleteButton } from "@/components/assistant/conversation-delete-button";
 import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { formatDateTimePtBr } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ConversationRow } from "@/server/assistant/types";
 
-interface ConversationListProps {
+interface ConversationHistoryProps {
   condominiumId: string;
   conversations: ConversationRow[];
   selectedConversationId: string | null;
 }
 
-function formatDateTime(value: string): string {
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return "—";
-  }
-
-  return date.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+interface ConversationItemsProps {
+  condominiumId: string;
+  conversations: ConversationRow[];
+  selectedConversationId: string | null;
 }
 
-export function ConversationList({
+function ConversationItems({
   condominiumId,
   conversations,
   selectedConversationId,
-}: ConversationListProps) {
+}: ConversationItemsProps) {
   const baseHref = `/condominios/${condominiumId}/assistente`;
 
   return (
-    <aside
-      aria-label="Histórico de conversas"
-      className="flex flex-col gap-3 rounded-xl border bg-card p-4 shadow-sm lg:sticky lg:top-6"
-    >
+    <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold">Suas conversas</h2>
+        <h2 className="font-display text-sm font-semibold tracking-tight">Suas conversas</h2>
         <Button asChild variant="outline" size="sm">
           <Link href={baseHref}>Nova conversa</Link>
         </Button>
@@ -54,7 +56,7 @@ export function ConversationList({
               <li
                 key={conversation.id}
                 className={cn(
-                  "flex flex-col gap-1 rounded-lg border p-2",
+                  "flex flex-col gap-1 rounded-md border border-border p-2",
                   isSelected && "border-primary/40 bg-accent/60",
                 )}
               >
@@ -67,7 +69,7 @@ export function ConversationList({
                 </Link>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs text-muted-foreground">
-                    {formatDateTime(conversation.updated_at)}
+                    {formatDateTimePtBr(conversation.updated_at)}
                   </span>
                   <ConversationDeleteButton
                     condominiumId={condominiumId}
@@ -84,6 +86,56 @@ export function ConversationList({
       <p className="text-xs text-muted-foreground">
         As conversas são visíveis apenas para você e podem ser excluídas por você.
       </p>
-    </aside>
+    </div>
+  );
+}
+
+/**
+ * Histórico de conversas do usuário no condomínio: coluna lateral no desktop
+ * e drawer (Sheet) no mobile.
+ */
+export function ConversationHistory({
+  condominiumId,
+  conversations,
+  selectedConversationId,
+}: ConversationHistoryProps) {
+  return (
+    <>
+      <div className="lg:hidden">
+        <Sheet>
+          <SheetTrigger asChild>
+            <Button type="button" variant="outline" size="sm">
+              Histórico de conversas
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="right" className="w-80 max-w-[90vw] gap-0 p-0">
+            <SheetHeader className="border-b border-border px-4 py-4">
+              <SheetTitle>Histórico de conversas</SheetTitle>
+              <SheetDescription>
+                Conversas privadas neste condomínio. Escolha uma para continuar ou inicie uma nova.
+              </SheetDescription>
+            </SheetHeader>
+            <div className="flex-1 overflow-y-auto p-4">
+              <ConversationItems
+                condominiumId={condominiumId}
+                conversations={conversations}
+                selectedConversationId={selectedConversationId}
+              />
+            </div>
+          </SheetContent>
+        </Sheet>
+      </div>
+
+      <aside
+        aria-label="Histórico de conversas"
+        className="hidden flex-col gap-3 rounded-lg border border-border bg-card p-4 shadow-sm lg:sticky lg:top-24 lg:flex"
+      >
+        <ConversationItems
+          condominiumId={condominiumId}
+          conversations={conversations}
+          selectedConversationId={selectedConversationId}
+        />
+      </aside>
+    </>
   );
 }

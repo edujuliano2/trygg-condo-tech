@@ -26,7 +26,7 @@ vi.mock("@/app/(app)/condominios/[id]/documentos/actions", () => ({
   retryDocumentIndexingAction: vi.fn(),
 }));
 
-import { AssistantChat } from "@/components/assistant/assistant-chat";
+import { AssistantPanel } from "@/components/assistant/assistant-panel";
 
 const CONDO = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const CONV = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
@@ -71,10 +71,10 @@ beforeEach(() => {
   refreshMock.mockReset();
 });
 
-describe("AssistantChat", () => {
+describe("AssistantPanel", () => {
   it("renderiza mensagens, citação expansível com fonte segura e indicador de consumo", () => {
     render(
-      <AssistantChat
+      <AssistantPanel
         condominiumId={CONDO}
         conversationId={CONV}
         initialMessages={initialMessages}
@@ -125,7 +125,7 @@ describe("AssistantChat", () => {
     });
 
     render(
-      <AssistantChat
+      <AssistantPanel
         condominiumId={CONDO}
         conversationId={null}
         initialMessages={[]}
@@ -160,7 +160,7 @@ describe("AssistantChat", () => {
     });
 
     render(
-      <AssistantChat
+      <AssistantPanel
         condominiumId={CONDO}
         conversationId={null}
         initialMessages={[]}
@@ -202,7 +202,7 @@ describe("AssistantChat", () => {
     });
 
     render(
-      <AssistantChat
+      <AssistantPanel
         condominiumId={CONDO}
         conversationId={CONV}
         initialMessages={initialMessages}
@@ -217,5 +217,54 @@ describe("AssistantChat", () => {
     const formData = askActionMock.mock.calls[0]?.[0] as FormData;
     expect(formData.get("conversationId")).toBe(CONV);
     expect(await screen.findByText("Aos domingos funciona normalmente [1].")).toBeInTheDocument();
+  });
+
+  it("exibe sugestões de pergunta no estado inicial e preenche o campo ao selecionar", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <AssistantPanel
+        condominiumId={CONDO}
+        conversationId={null}
+        initialMessages={[]}
+        usage={usage}
+      />,
+    );
+
+    expect(screen.getByText("Pergunte sobre os documentos deste condomínio")).toBeInTheDocument();
+    const suggestion = screen.getByRole("button", {
+      name: "Qual o horário de funcionamento da portaria?",
+    });
+
+    await user.click(suggestion);
+
+    expect(screen.getByLabelText("Pergunta")).toHaveValue(
+      "Qual o horário de funcionamento da portaria?",
+    );
+    expect(screen.getByRole("button", { name: "Enviar pergunta" })).toBeEnabled();
+  });
+
+  it("informa o limite atingido e desabilita o envio de novas perguntas", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <AssistantPanel
+        condominiumId={CONDO}
+        conversationId={null}
+        initialMessages={[]}
+        usage={{
+          userUsedHour: 20,
+          userLimitHour: 20,
+          orgUsedMonth: 5,
+          orgLimitMonth: 300,
+        }}
+      />,
+    );
+
+    expect(screen.getByText(/Limite de perguntas atingido neste período/i)).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText("Pergunta"), "Pergunta bloqueada");
+    expect(screen.getByRole("button", { name: "Enviar pergunta" })).toBeDisabled();
+    expect(askActionMock).not.toHaveBeenCalled();
   });
 });

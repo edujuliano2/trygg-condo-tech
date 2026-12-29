@@ -1,20 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { FileText, Info } from "lucide-react";
 
 import { AssistantAvailability } from "@/components/assistant/assistant-availability";
-import { AssistantChat } from "@/components/assistant/assistant-chat";
-import { ConversationList } from "@/components/assistant/conversation-list";
+import { AssistantPanel } from "@/components/assistant/assistant-panel";
+import { ConversationHistory } from "@/components/assistant/conversation-history";
+import { CondominiumContextHeader } from "@/components/condominiums/condominium-context-header";
+import { ErrorState } from "@/components/shared/error-state";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { getAiConfig } from "@/lib/ai/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { documentUuidSchema } from "@/lib/validation/document";
@@ -159,32 +154,16 @@ export default async function AssistantPage({ params, searchParams }: AssistantP
   if (loadFailed || !condominium) {
     return (
       <main className="flex flex-col gap-6">
-        <div className="flex flex-col gap-1">
-          <Link
-            href={`/condominios/${condominiumId}`}
-            className="text-xs text-muted-foreground underline-offset-4 hover:underline"
-          >
-            ← Voltar para o condomínio
-          </Link>
-          <h1 className="text-2xl font-semibold tracking-tight">Assistente de IA</h1>
-        </div>
-
-        <Card className="max-w-2xl">
-          <CardHeader>
-            <CardTitle>Não foi possível carregar o assistente</CardTitle>
-            <CardDescription>
-              Ocorreu uma falha ao buscar as conversas agora. Nenhuma alteração foi realizada.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="text-sm text-muted-foreground">
-            <p>Tente novamente em instantes.</p>
-          </CardContent>
-          <CardFooter className="mt-6">
-            <Button asChild>
-              <Link href={`/condominios/${condominiumId}/assistente`}>Tentar novamente</Link>
+        <ErrorState
+          title="Não foi possível carregar o assistente"
+          description="Ocorreu uma falha ao buscar as conversas agora. Nenhuma alteração foi realizada."
+          retryHref={`/condominios/${condominiumId}/assistente`}
+          action={
+            <Button asChild variant="outline">
+              <Link href={`/condominios/${condominiumId}`}>Voltar para o condomínio</Link>
             </Button>
-          </CardFooter>
-        </Card>
+          }
+        />
       </main>
     );
   }
@@ -193,28 +172,22 @@ export default async function AssistantPage({ params, searchParams }: AssistantP
 
   return (
     <main className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <Link
-          href={`/condominios/${condominiumId}`}
-          className="text-xs text-muted-foreground underline-offset-4 hover:underline"
-        >
-          ← Voltar para o condomínio
-        </Link>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="flex flex-col gap-1">
-            <h1 className="text-2xl font-semibold tracking-tight">Assistente de IA</h1>
-            <p className="text-sm text-muted-foreground">
-              Perguntas sobre os documentos de{" "}
-              <span className="font-medium text-foreground">{condominium.name}</span>.
-            </p>
-          </div>
+      <CondominiumContextHeader
+        condominiumId={condominiumId}
+        condominiumName={condominium.name}
+        active="assistant"
+        actions={
           <Button asChild variant="outline">
-            <Link href={`/condominios/${condominiumId}/documentos`}>Documentos do condomínio</Link>
+            <Link href={`/condominios/${condominiumId}/documentos`}>
+              <FileText className="size-4" aria-hidden="true" />
+              Documentos do condomínio
+            </Link>
           </Button>
-        </div>
-      </div>
+        }
+      />
 
       <Alert>
+        <Info className="size-4" aria-hidden="true" />
         <AlertDescription>
           As respostas são geradas por inteligência artificial (OpenAI) com base apenas nos
           documentos indexados deste condomínio e podem conter erros; confira sempre as fontes
@@ -223,35 +196,32 @@ export default async function AssistantPage({ params, searchParams }: AssistantP
       </Alert>
 
       {!aiConfigured ? (
-        <Card className="max-w-2xl">
-          <CardHeader>
-            <CardTitle>Assistente indisponível neste ambiente</CardTitle>
-            <CardDescription>
-              O serviço de inteligência artificial ainda não foi configurado pelo administrador.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="text-sm text-muted-foreground">
-            <p>
-              Enquanto isso, você pode continuar gerenciando os documentos do condomínio
-              normalmente.
-            </p>
-          </CardContent>
-          <CardFooter className="mt-6">
+        <section className="flex max-w-2xl flex-col gap-3 rounded-lg border border-border bg-card p-6 shadow-sm">
+          <h2 className="font-display text-lg font-semibold tracking-tight">
+            Assistente indisponível neste ambiente
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            O serviço de inteligência artificial ainda não foi configurado pelo administrador.
+          </p>
+          <p className="text-sm text-muted-foreground">
+            Enquanto isso, você pode continuar gerenciando os documentos do condomínio normalmente.
+          </p>
+          <div>
             <Button asChild variant="outline">
               <Link href={`/condominios/${condominiumId}/documentos`}>Ver documentos</Link>
             </Button>
-          </CardFooter>
-        </Card>
+          </div>
+        </section>
       ) : (
         <div className="grid gap-6 lg:grid-cols-[260px_1fr] lg:items-start">
-          <ConversationList
+          <ConversationHistory
             condominiumId={condominiumId}
             conversations={conversations}
             selectedConversationId={selectedConversationId}
           />
 
           {indexingSummary.indexed > 0 ? (
-            <AssistantChat
+            <AssistantPanel
               key={selectedConversationId ?? "new"}
               condominiumId={condominiumId}
               conversationId={selectedConversationId}
