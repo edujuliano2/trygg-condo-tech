@@ -68,9 +68,28 @@ Ambiente local: Windows, Node `v24.19.0`, npm `11.17.0`.
 - **D-19/D-21/D-22:** conversas privadas/mensagens imutáveis; retenção indefinida com exclusão manual (PL-09 antes de dados reais); `ai_usage` sem conteúdo.
 - **D-24:** assistente sem ferramentas/ações; prompt proíbe ações; interface não expõe tools.
 
-## 6. Homologação em produção (Vercel) — a registrar após merge
+## 6. Homologação em produção (Vercel) — executado
 
-- Após merge do PR #18 em `main`, o Vercel executa auto-deploy de produção do projeto `trygg-condo-tech` (`https://trygg-condo-tech.vercel.app`). O resultado (ID, estado READY, rotas públicas/protegidas incluindo `/condominios/<uuid>/assistente`, headers de segurança, presença das variáveis `OPENAI_API_KEY`/`OPENAI_CHAT_MODEL`/`OPENAI_EMBEDDING_MODEL` — apenas nomes) é verificado via MCP Vercel e registrado no fechamento desta entrega.
+- **Deploy de produção (auto-deploy após merge do PR #18 em `main`):**
+  - ID: `dpl_9twAWDbeD1j7cDYdsyVHCWSE19Hs`
+  - Estado: **READY** (`target: production`, commit `28b1aa4cc9cf75adde890b795148165beb7431f3`, branch `main`)
+  - URL do deploy: `https://trygg-condo-tech-88sehqvfr-ejulian.vercel.app`
+  - Aliases: **`https://trygg-condo-tech.vercel.app`**, `trygg-condo-tech-ejulian.vercel.app`, `trygg-condo-tech-git-main-ejulian.vercel.app`
+- **Variáveis de ambiente na Vercel (apenas nomes/tipos; valores não lidos/exibidos):** `OPENAI_API_KEY` (**sensitive**, production/preview/development), `OPENAI_CHAT_MODEL` (plain), `OPENAI_EMBEDDING_MODEL` (plain); `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `APP_URL`, `SUPABASE_SERVICE_ROLE_KEY` (sensitive) presentes.
+- **Validações HTTP em `https://trygg-condo-tech.vercel.app`:**
+  - `/` → **200**; `/login` → **200**; `/cadastro` → **200**
+  - `/perfil` → **307** → `/login?next=%2Fperfil`
+  - `/condominios` → **307** → `/login?next=%2Fcondominios`
+  - `/condominios/<uuid>` → **307** → login
+  - `/condominios/<uuid>/documentos` → **307** → login
+  - `/condominios/<uuid>/documentos/novo` → **307** → login
+  - `/condominios/<uuid>/documentos/<uuid>` → **307** → login
+  - `/condominios/<uuid>/documentos/<uuid>/substituir` → **307** → login
+  - `/condominios/<uuid>/assistente` → **307** → `/login?next=%2Fcondominios%2F<uuid>%2Fassistente` (sem vazar dados)
+  - `/condominios/<uuid>/assistente?conversa=<uuid>` → **307** → login
+- **Headers de segurança (`GET /` em produção):** `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()`; `x-powered-by` ausente.
+- **Build de produção:** concluído sem erros (deploy READY; rotas dinâmicas do assistente e de documentos compiladas).
+- **Teste funcional real da OpenAI/upload:** não executado sem sessão autenticada/browser e upload real nesta sessão; deve ser validado pelo PO em produção (chave e modelos configurados; limite de gasto US$ 50 definido pelo PO).
 
 ## 7. Limitações e pendências para o PO
 
