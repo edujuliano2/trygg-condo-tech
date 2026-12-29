@@ -18,17 +18,32 @@ const WORDMARK_SIZES: Record<BrandMarkSize, string> = {
   lg: "text-base",
 };
 
+type BrandMarkTone = "default" | "inverse";
+
 interface BrandMarkProps {
   variant?: BrandMarkVariant;
   size?: BrandMarkSize;
+  tone?: BrandMarkTone;
   className?: string;
 }
 
-function BrandGlyph({ className, decorative }: { className?: string; decorative: boolean }) {
+function BrandGlyph({
+  className,
+  decorative,
+  tone,
+}: {
+  className?: string;
+  decorative: boolean;
+  tone: BrandMarkTone;
+}) {
   return (
     <svg
       viewBox="0 0 32 32"
-      className={cn("shrink-0 text-primary", className)}
+      className={cn(
+        "shrink-0",
+        tone === "inverse" ? "text-primary-foreground" : "text-primary",
+        className,
+      )}
       role={decorative ? undefined : "img"}
       aria-hidden={decorative ? true : undefined}
       aria-label={decorative ? undefined : BRAND.productName}
@@ -38,7 +53,7 @@ function BrandGlyph({ className, decorative }: { className?: string; decorative:
       <rect x="1" y="1" width="30" height="30" rx="9" fill="currentColor" />
       <path
         d="M9 11.5 16 7l7 4.5v3.2L16 10.2 9 14.7z"
-        className="text-primary-foreground"
+        className={tone === "inverse" ? "text-primary" : "text-primary-foreground"}
         fill="currentColor"
         opacity="0.92"
       />
@@ -56,7 +71,12 @@ function BrandGlyph({ className, decorative }: { className?: string; decorative:
  * "Síndico Assistente IA". Variante `compact` exibe apenas o monograma
  * (com nome acessível); na variante completa, o monograma é decorativo.
  */
-export function BrandMark({ variant = "full", size = "md", className }: BrandMarkProps) {
+export function BrandMark({
+  variant = "full",
+  size = "md",
+  tone = "default",
+  className,
+}: BrandMarkProps) {
   const compact = variant === "compact";
 
   return (
@@ -65,13 +85,14 @@ export function BrandMark({ variant = "full", size = "md", className }: BrandMar
       data-slot="brand-mark"
       data-variant={variant}
     >
-      <BrandGlyph className={GLYPH_SIZES[size]} decorative={!compact} />
+      <BrandGlyph className={GLYPH_SIZES[size]} decorative={!compact} tone={tone} />
       {compact ? (
         <span className="sr-only">{BRAND.productName}</span>
       ) : (
         <span
           className={cn(
-            "truncate font-display leading-none font-semibold tracking-tight text-foreground",
+            "truncate font-display leading-none font-semibold tracking-tight",
+            tone === "inverse" ? "text-primary-foreground" : "text-foreground",
             WORDMARK_SIZES[size],
           )}
           data-slot="brand-wordmark"
