@@ -89,7 +89,7 @@ export function LoginForm({ nextPath }: LoginFormProps) {
               {...register("email")}
             />
             {errors.email ? (
-              <p id="login-email-error" role="alert" className="text-sm text-destructive">
+              <p id="login-email-error" role="alert" className="text-sm text-destructive-strong">
                 {errors.email.message}
               </p>
             ) : null}
@@ -114,7 +114,7 @@ export function LoginForm({ nextPath }: LoginFormProps) {
               {...register("password")}
             />
             {errors.password ? (
-              <p id="login-password-error" role="alert" className="text-sm text-destructive">
+              <p id="login-password-error" role="alert" className="text-sm text-destructive-strong">
                 {errors.password.message}
               </p>
             ) : null}

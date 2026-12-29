@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
 
 import { ConversationDeleteButton } from "@/components/assistant/conversation-delete-button";
 import { Button } from "@/components/ui/button";
@@ -24,12 +27,14 @@ interface ConversationItemsProps {
   condominiumId: string;
   conversations: ConversationRow[];
   selectedConversationId: string | null;
+  onNavigate?: () => void;
 }
 
 function ConversationItems({
   condominiumId,
   conversations,
   selectedConversationId,
+  onNavigate,
 }: ConversationItemsProps) {
   const baseHref = `/condominios/${condominiumId}/assistente`;
 
@@ -37,8 +42,10 @@ function ConversationItems({
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-display text-sm font-semibold tracking-tight">Suas conversas</h2>
-        <Button asChild variant="outline" size="sm">
-          <Link href={baseHref}>Nova conversa</Link>
+        <Button asChild variant="outline" size="sm" className="h-11 sm:h-9">
+          <Link href={baseHref} onClick={onNavigate}>
+            Nova conversa
+          </Link>
         </Button>
       </div>
 
@@ -63,6 +70,7 @@ function ConversationItems({
                 <Link
                   href={href}
                   aria-current={isSelected ? "page" : undefined}
+                  onClick={onNavigate}
                   className="line-clamp-2 rounded-sm text-sm font-medium underline-offset-4 hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
                 >
                   {conversation.title}
@@ -99,12 +107,14 @@ export function ConversationHistory({
   conversations,
   selectedConversationId,
 }: ConversationHistoryProps) {
+  const [historyOpen, setHistoryOpen] = useState(false);
+
   return (
     <>
       <div className="lg:hidden">
-        <Sheet>
+        <Sheet open={historyOpen} onOpenChange={setHistoryOpen}>
           <SheetTrigger asChild>
-            <Button type="button" variant="outline" size="sm">
+            <Button type="button" variant="outline" size="sm" className="h-11 sm:h-9">
               Histórico de conversas
             </Button>
           </SheetTrigger>
@@ -120,6 +130,7 @@ export function ConversationHistory({
                 condominiumId={condominiumId}
                 conversations={conversations}
                 selectedConversationId={selectedConversationId}
+                onNavigate={() => setHistoryOpen(false)}
               />
             </div>
           </SheetContent>

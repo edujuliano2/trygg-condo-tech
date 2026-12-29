@@ -81,7 +81,7 @@ export function ResetPasswordForm() {
               {...register("password")}
             />
             {errors.password ? (
-              <p id="reset-password-error" role="alert" className="text-sm text-destructive">
+              <p id="reset-password-error" role="alert" className="text-sm text-destructive-strong">
                 {errors.password.message}
               </p>
             ) : (
@@ -105,7 +105,7 @@ export function ResetPasswordForm() {
               <p
                 id="reset-confirm-password-error"
                 role="alert"
-                className="text-sm text-destructive"
+                className="text-sm text-destructive-strong"
               >
                 {errors.confirmPassword.message}
               </p>

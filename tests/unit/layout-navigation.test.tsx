@@ -84,6 +84,15 @@ describe("navegação do shell", () => {
       `/condominios/${CONDO}/assistente`,
     );
   });
+
+  it("explica itens contextuais desabilitados apenas via tooltip acessível", () => {
+    render(<SidebarNavigation pathname="/painel" sections={buildNavigationSections(null)} />);
+
+    const documents = screen.getByText("Documentos").closest("[aria-disabled='true']");
+    expect(documents).toHaveAttribute("title", "Selecione um condomínio para acessar");
+    expect(screen.queryByText("Escolha um condomínio")).toBeNull();
+    expect(screen.queryByRole("link", { name: "Documentos" })).toBeNull();
+  });
 });
 
 describe("AppShell", () => {

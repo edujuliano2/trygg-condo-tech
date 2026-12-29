@@ -107,7 +107,7 @@ export function DocumentIndexingPanel({
         ) : null}
 
         {indexable && status === "failed" ? (
-          <p className="text-destructive" role="alert">
+          <p className="text-destructive-strong" role="alert">
             {getIndexingErrorMessage(indexingError)}
           </p>
         ) : null}

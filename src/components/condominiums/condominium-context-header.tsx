@@ -65,7 +65,7 @@ export function CondominiumContextHeader({
                   href={href}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "inline-flex h-9 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
+                    "inline-flex h-11 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none sm:h-9",
                     isActive
                       ? "bg-card text-foreground shadow-xs"
                       : "text-muted-foreground hover:text-foreground",

@@ -62,7 +62,7 @@ function SheetContent({
         {showCloseButton ? (
           <DialogPrimitive.Close
             data-slot="sheet-close"
-            className="absolute top-4 right-4 rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:pointer-events-none"
+            className="absolute top-2 right-2 flex size-11 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:pointer-events-none"
           >
             <X className="size-4" aria-hidden="true" />
             <span className="sr-only">Fechar</span>

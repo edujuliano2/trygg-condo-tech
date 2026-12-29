@@ -74,8 +74,18 @@ const COLOR_TOKENS = [
   { name: "primary", className: "bg-primary", text: "text-primary-foreground" },
   { name: "copper", className: "bg-copper", text: "text-copper-foreground" },
   { name: "success", className: "bg-success", text: "text-success-foreground" },
+  {
+    name: "success-strong (texto)",
+    className: "bg-success-strong",
+    text: "text-success-foreground",
+  },
   { name: "warning", className: "bg-warning", text: "text-warning-foreground" },
   { name: "destructive", className: "bg-destructive", text: "text-destructive-foreground" },
+  {
+    name: "destructive-strong (texto)",
+    className: "bg-destructive-strong",
+    text: "text-destructive-foreground",
+  },
   { name: "secondary", className: "bg-secondary", text: "text-secondary-foreground" },
   { name: "muted", className: "bg-muted", text: "text-muted-foreground" },
   { name: "accent", className: "bg-accent", text: "text-accent-foreground" },
@@ -443,7 +453,7 @@ export default function DesignSystemPage() {
                 <DropdownMenuItem>Visualizar</DropdownMenuItem>
                 <DropdownMenuItem>Baixar</DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem className="text-destructive">Excluir</DropdownMenuItem>
+                <DropdownMenuItem className="text-destructive-strong">Excluir</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
 

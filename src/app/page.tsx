@@ -38,19 +38,24 @@ export default function HomePage() {
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <header className="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur">
-        <div className="mx-auto flex min-h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="mx-auto flex min-h-16 w-full max-w-6xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
           <Link
             href="/"
             aria-label={BRAND.productName}
-            className="rounded-md focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+            className="min-w-0 rounded-md focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
           >
-            <BrandMark size="sm" />
+            <span className="sm:hidden">
+              <BrandMark variant="compact" size="sm" />
+            </span>
+            <span className="hidden sm:inline-flex">
+              <BrandMark size="sm" />
+            </span>
           </Link>
-          <nav aria-label="Acessar conta" className="flex items-center gap-2">
-            <Button asChild variant="ghost" size="sm">
+          <nav aria-label="Acessar conta" className="flex shrink-0 items-center gap-1 sm:gap-2">
+            <Button asChild variant="ghost" size="sm" className="h-11 px-3 sm:h-9 sm:px-3">
               <Link href="/login">Entrar</Link>
             </Button>
-            <Button asChild size="sm">
+            <Button asChild size="sm" className="h-11 px-3 sm:h-9 sm:px-3">
               <Link href="/cadastro">Criar conta</Link>
             </Button>
           </nav>
@@ -81,7 +86,10 @@ export default function HomePage() {
             <ul className="flex flex-col gap-2 text-sm text-muted-foreground">
               {HIGHLIGHTS.slice(0, 2).map((item) => (
                 <li key={item} className="flex items-center gap-2">
-                  <CheckCircle2 className="size-4 shrink-0 text-success" aria-hidden="true" />
+                  <CheckCircle2
+                    className="size-4 shrink-0 text-success-strong"
+                    aria-hidden="true"
+                  />
                   {item}
                 </li>
               ))}
@@ -170,7 +178,10 @@ export default function HomePage() {
             <ul className="grid gap-2 sm:grid-cols-2">
               {HIGHLIGHTS.map((item) => (
                 <li key={item} className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <CheckCircle2 className="size-4 shrink-0 text-success" aria-hidden="true" />
+                  <CheckCircle2
+                    className="size-4 shrink-0 text-success-strong"
+                    aria-hidden="true"
+                  />
                   {item}
                 </li>
               ))}

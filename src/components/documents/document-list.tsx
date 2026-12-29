@@ -68,6 +68,7 @@ interface DocumentListProps {
 export function DocumentList({ condominiumId, documents }: DocumentListProps) {
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const normalizedQuery = normalizeSearchText(query);
 
   const filtered = useMemo(() => {
@@ -136,15 +137,15 @@ export function DocumentList({ condominiumId, documents }: DocumentListProps) {
         </div>
 
         <div className="sm:hidden">
-          <Sheet>
+          <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
             <SheetTrigger asChild>
-              <Button type="button" variant="outline" className="w-full">
+              <Button type="button" variant="outline" className="h-11 w-full">
                 <Filter className="size-4" aria-hidden="true" />
                 Filtros
                 {statusFilter !== "all" ? " (1)" : ""}
               </Button>
             </SheetTrigger>
-            <SheetContent side="bottom" className="gap-0 p-0">
+            <SheetContent side="bottom" className="gap-0 p-0 pb-[env(safe-area-inset-bottom)]">
               <SheetHeader className="border-b border-border px-4 py-4">
                 <SheetTitle>Filtrar documentos</SheetTitle>
                 <SheetDescription>
@@ -157,7 +158,10 @@ export function DocumentList({ condominiumId, documents }: DocumentListProps) {
                     key={option}
                     type="button"
                     aria-pressed={statusFilter === option}
-                    onClick={() => setStatusFilter(option)}
+                    onClick={() => {
+                      setStatusFilter(option);
+                      setFiltersOpen(false);
+                    }}
                     className={
                       statusFilter === option
                         ? "flex min-h-11 items-center justify-between rounded-md border border-primary/40 bg-accent px-3 text-sm font-medium text-foreground"
@@ -172,7 +176,15 @@ export function DocumentList({ condominiumId, documents }: DocumentListProps) {
                     ) : null}
                   </button>
                 ))}
-                <Button type="button" variant="ghost" onClick={clearFilters} className="mt-2">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => {
+                    clearFilters();
+                    setFiltersOpen(false);
+                  }}
+                  className="mt-2 h-11 sm:h-10"
+                >
                   <X className="size-4" aria-hidden="true" />
                   Limpar filtros
                 </Button>

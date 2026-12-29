@@ -33,6 +33,11 @@ export function CondominiumSwitcher({ condominiums }: CondominiumSwitcherProps) 
     : condominiums.length > 0
       ? "Selecionar condomínio"
       : "Sem condomínios";
+  const mobileLabel = current
+    ? current.name
+    : condominiums.length > 0
+      ? "Condomínio"
+      : "Sem condomínios";
 
   return (
     <DropdownMenu>
@@ -42,11 +47,12 @@ export function CondominiumSwitcher({ condominiums }: CondominiumSwitcherProps) 
           variant="outline"
           size="sm"
           aria-label="Selecionar condomínio"
-          className="max-w-45 justify-between gap-2 sm:max-w-64"
+          className="h-11 max-w-44 justify-between gap-2 sm:h-9 sm:max-w-64"
         >
-          <Building2 className="size-4 text-muted-foreground" aria-hidden="true" />
-          <span className="truncate">{triggerLabel}</span>
-          <ChevronsUpDown className="size-3.5 text-muted-foreground" aria-hidden="true" />
+          <Building2 className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <span className="truncate sm:hidden">{mobileLabel}</span>
+          <span className="hidden truncate sm:inline">{triggerLabel}</span>
+          <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-64">
