@@ -1,5 +1,6 @@
 "use client";
 
+import * as Sentry from "@sentry/nextjs";
 import { useEffect } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -12,9 +13,12 @@ export default function ErrorPage({
   reset: () => void;
 }) {
   useEffect(() => {
-    // Detalhes internos são registrados apenas no console/observabilidade;
-    // a interface exibe mensagem genérica em pt-BR.
-    console.error("Erro inesperado na aplicação:", error);
+    if (process.env.NEXT_PUBLIC_SENTRY_DSN) {
+      Sentry.captureException(error);
+    } else {
+      // Sem DSN configurado, mantém o registro local mínimo (sem dados sensíveis).
+      console.error("Erro inesperado na aplicação:", error);
+    }
   }, [error]);
 
   return (

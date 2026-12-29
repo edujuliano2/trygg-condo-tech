@@ -1,5 +1,7 @@
 import "server-only";
 
+import { redactString } from "@/lib/sentry-scrub";
+
 /**
  * Logger estruturado (server-only) — uma linha JSON por evento no stdout/stderr.
  *
@@ -50,8 +52,11 @@ function buildRecord(level: LogLevel, event: string, fields: LogFields = {}): Lo
   for (const key of ALLOWED_FIELDS) {
     const value = fields[key];
     if (value !== undefined) {
+      // Mensagens de erro internas podem conter e-mail/token; redige antes de logar.
+      const safeValue =
+        key === "errorMessage" && typeof value === "string" ? redactString(value) : value;
       // Atribuição por índice preserva apenas a allowlist definida acima.
-      (record as unknown as Record<string, unknown>)[key] = value;
+      (record as unknown as Record<string, unknown>)[key] = safeValue;
     }
   }
 

@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Qualidade (format, lint, tipos, unit, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Verificar formatação
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Testes unitários
+        run: npm run test:unit
+
+      - name: Build
+        run: npm run build
+
+  database:
+    name: Banco local (Supabase + pgTAP) — condicional
+    # Preparado conforme ADR-007. Habilitar quando houver `supabase/config.toml`
+    # validado e os testes pgTAP puderem rodar em runner com Docker:
+    # Settings → Variables → ENABLE_SUPABASE_LOCAL_TESTS=true.
+    if: "${{ vars.ENABLE_SUPABASE_LOCAL_TESTS == 'true' }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Instalar Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Iniciar Supabase local e aplicar migrations
+        run: |
+          if [ ! -f supabase/config.toml ]; then supabase init; fi
+          supabase start
+          supabase db reset
+
+      - name: Executar testes de banco (pgTAP)
+        run: supabase test db
+
+      - name: Parar Supabase local
+        if: always()
+        run: supabase stop --no-backup
+
+  e2e:
+    name: E2E (Playwright) — condicional
+    # Preparado para quando houver suíte E2E e Supabase local/Inbucket no runner:
+    # Settings → Variables → ENABLE_E2E=true.
+    if: "${{ vars.ENABLE_E2E == 'true' }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Instalar navegador Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Build
+        run: npm run build
+
+      - name: Testes E2E
+        run: npm run test:e2e
