@@ -9,9 +9,18 @@ import { Button } from "@/components/ui/button";
 interface DocumentDownloadButtonProps {
   condominiumId: string;
   documentId: string;
+  label?: string;
+  size?: "default" | "sm" | "lg";
+  variant?: "default" | "outline" | "secondary" | "ghost" | "link" | "destructive";
 }
 
-export function DocumentDownloadButton({ condominiumId, documentId }: DocumentDownloadButtonProps) {
+export function DocumentDownloadButton({
+  condominiumId,
+  documentId,
+  label = "Baixar documento",
+  size = "default",
+  variant = "default",
+}: DocumentDownloadButtonProps) {
   const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -51,8 +60,14 @@ export function DocumentDownloadButton({ condominiumId, documentId }: DocumentDo
 
   return (
     <div className="flex flex-col gap-2">
-      <Button type="button" onClick={handleDownload} disabled={isPending}>
-        {isPending ? "Preparando download..." : "Baixar documento"}
+      <Button
+        type="button"
+        size={size}
+        variant={variant}
+        onClick={handleDownload}
+        disabled={isPending}
+      >
+        {isPending ? "Preparando download..." : label}
       </Button>
       {error ? (
         <Alert variant="destructive">

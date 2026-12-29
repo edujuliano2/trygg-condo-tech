@@ -6,11 +6,14 @@ import { getServerEnv } from "@/lib/env";
  * `text-embedding-3-small` (1536 dimensões) e limites D-20.
  */
 
+export {
+  ASSISTANT_HISTORY_CHAR_LIMIT as AI_HISTORY_CHAR_LIMIT,
+  ASSISTANT_HISTORY_MESSAGE_LIMIT as AI_HISTORY_MESSAGE_LIMIT,
+  ASSISTANT_MAX_QUESTION_CHARS as AI_MAX_QUESTION_CHARS,
+} from "@/lib/assistant/constants";
+
 export const AI_EMBEDDING_DIMENSIONS = 1536;
 export const AI_EMBEDDING_BATCH_SIZE = 64;
-export const AI_MAX_QUESTION_CHARS = 2000;
-export const AI_HISTORY_MESSAGE_LIMIT = 10;
-export const AI_HISTORY_CHAR_LIMIT = 6000;
 export const AI_DEFAULT_USER_HOURLY_LIMIT = 20;
 export const AI_DEFAULT_ORG_MONTHLY_LIMIT = 300;
 export const AI_DEFAULT_RETRIEVAL_TOP_K = 8;
