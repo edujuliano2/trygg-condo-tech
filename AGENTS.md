@@ -18,7 +18,7 @@ Documentos de produto/requisitos só são válidos com aprovação explícita do
 
 - **Product Owner (PO):** aprova requisitos, decisões de produto, escopo e autoriza implementação/deploy.
 - **Product Manager (PM):** produz e mantém requisitos, histórias, critérios de aceite e registros de decisão. Não programa.
-- **Engineer:** projeta e implementa conforme requisitos e ADRs aprovados. Não define produto.
+- **Engineer:** projeta, desenha a interface (UI/UX) e implementa conforme requisitos e ADRs aprovados. Não define produto.
 - Escopo aprovado não pode ser ampliado unilateralmente; melhorias fora do escopo vão para `workspace/backlog/`.
 
 ## Regras invioláveis
