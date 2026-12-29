@@ -1,0 +1,50 @@
+import { getServerEnv } from "@/lib/env";
+
+/**
+ * Configuração e parâmetros do Incremento 3 (Assistente de IA / RAG).
+ * Valores aprovados pelo PO (29/12/2026): chat `gpt-4o-mini`, embeddings
+ * `text-embedding-3-small` (1536 dimensões) e limites D-20.
+ */
+
+export const AI_EMBEDDING_DIMENSIONS = 1536;
+export const AI_EMBEDDING_BATCH_SIZE = 64;
+export const AI_MAX_QUESTION_CHARS = 2000;
+export const AI_HISTORY_MESSAGE_LIMIT = 10;
+export const AI_HISTORY_CHAR_LIMIT = 6000;
+export const AI_DEFAULT_USER_HOURLY_LIMIT = 20;
+export const AI_DEFAULT_ORG_MONTHLY_LIMIT = 300;
+export const AI_DEFAULT_RETRIEVAL_TOP_K = 8;
+export const AI_DEFAULT_MIN_SIMILARITY = 0.3;
+export const AI_MAX_RETRIEVAL_TOP_K = 20;
+export const AI_DEFAULT_CHAT_MODEL = "gpt-4o-mini";
+export const AI_DEFAULT_EMBEDDING_MODEL = "text-embedding-3-small";
+export const AI_EMBEDDING_TIMEOUT_MS = 10_000;
+export const AI_CHAT_TIMEOUT_MS = 25_000;
+export const AI_MAX_RETRIES = 1;
+export const AI_RETRY_DELAY_MS = 250;
+export const AI_CHAT_MAX_OUTPUT_TOKENS = 900;
+export const AI_CHAT_TEMPERATURE = 0.2;
+
+export interface AiConfig {
+  configured: boolean;
+  chatModel: string;
+  embeddingModel: string;
+  userHourlyLimit: number;
+  orgMonthlyLimit: number;
+  retrievalTopK: number;
+  minSimilarity: number;
+}
+
+export function getAiConfig(): AiConfig {
+  const env = getServerEnv();
+
+  return {
+    configured: Boolean(env.OPENAI_API_KEY),
+    chatModel: env.OPENAI_CHAT_MODEL ?? AI_DEFAULT_CHAT_MODEL,
+    embeddingModel: env.OPENAI_EMBEDDING_MODEL ?? AI_DEFAULT_EMBEDDING_MODEL,
+    userHourlyLimit: env.AI_USER_HOURLY_LIMIT ?? AI_DEFAULT_USER_HOURLY_LIMIT,
+    orgMonthlyLimit: env.AI_ORG_MONTHLY_LIMIT ?? AI_DEFAULT_ORG_MONTHLY_LIMIT,
+    retrievalTopK: env.AI_RETRIEVAL_TOP_K ?? AI_DEFAULT_RETRIEVAL_TOP_K,
+    minSimilarity: env.AI_RETRIEVAL_MIN_SIMILARITY ?? AI_DEFAULT_MIN_SIMILARITY,
+  };
+}

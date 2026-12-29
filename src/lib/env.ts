@@ -22,6 +22,22 @@ const optionalUrl = z
   .optional()
   .transform((value) => (value ? value : undefined));
 
+const optionalTrimmedString = z
+  .string()
+  .trim()
+  .optional()
+  .transform((value) => (value ? value : undefined));
+
+const optionalPositiveInt = z.preprocess(
+  (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+  z.coerce.number().int().min(1).max(100000).optional(),
+);
+
+const optionalUnitInterval = z.preprocess(
+  (value) => (typeof value === "string" && value.trim() === "" ? undefined : value),
+  z.coerce.number().min(0).max(1).optional(),
+);
+
 const clientEnvSchema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: httpUrl,
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().trim().min(1),
@@ -53,6 +69,14 @@ const serverEnvSchema = clientEnvSchema.extend({
     .trim()
     .optional()
     .transform((value) => (value ? value : undefined)),
+  // Incremento 3 — provedor de IA (OpenAI) e parâmetros (nomes apenas; segredos nunca no repositório)
+  OPENAI_API_KEY: optionalTrimmedString,
+  OPENAI_CHAT_MODEL: optionalTrimmedString,
+  OPENAI_EMBEDDING_MODEL: optionalTrimmedString,
+  AI_USER_HOURLY_LIMIT: optionalPositiveInt,
+  AI_ORG_MONTHLY_LIMIT: optionalPositiveInt,
+  AI_RETRIEVAL_TOP_K: optionalPositiveInt,
+  AI_RETRIEVAL_MIN_SIMILARITY: optionalUnitInterval,
 });
 
 export type ClientEnv = z.infer<typeof clientEnvSchema>;
@@ -121,6 +145,13 @@ export function getServerEnv(): ServerEnv {
       SENTRY_AUTH_TOKEN: process.env.SENTRY_AUTH_TOKEN,
       SENTRY_ORG: process.env.SENTRY_ORG,
       SENTRY_PROJECT: process.env.SENTRY_PROJECT,
+      OPENAI_API_KEY: process.env.OPENAI_API_KEY,
+      OPENAI_CHAT_MODEL: process.env.OPENAI_CHAT_MODEL,
+      OPENAI_EMBEDDING_MODEL: process.env.OPENAI_EMBEDDING_MODEL,
+      AI_USER_HOURLY_LIMIT: process.env.AI_USER_HOURLY_LIMIT,
+      AI_ORG_MONTHLY_LIMIT: process.env.AI_ORG_MONTHLY_LIMIT,
+      AI_RETRIEVAL_TOP_K: process.env.AI_RETRIEVAL_TOP_K,
+      AI_RETRIEVAL_MIN_SIMILARITY: process.env.AI_RETRIEVAL_MIN_SIMILARITY,
     });
   }
 

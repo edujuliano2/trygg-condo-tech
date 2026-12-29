@@ -18,6 +18,13 @@ export const AUDIT_ACTIONS = {
   DOCUMENT_REPLACED: "document.replaced",
   DOCUMENT_DELETED: "document.deleted",
   DOCUMENT_DOWNLOADED: "document.downloaded",
+  DOCUMENT_INDEXED: "document.indexed",
+  DOCUMENT_INDEX_FAILED: "document.index_failed",
+  AI_QUESTION_ASKED: "ai.question_asked",
+  AI_ANSWER_GENERATED: "ai.answer_generated",
+  AI_ANSWER_ABSTAINED: "ai.answer_abstained",
+  AI_PROVIDER_FAILED: "ai.provider_failed",
+  AI_USAGE_LIMIT_EXCEEDED: "ai.usage_limit_exceeded",
   SECURITY_ACCESS_DENIED: "security.access_denied",
   SECURITY_ROLE_DENIED: "security.role_denied",
 } as const;
