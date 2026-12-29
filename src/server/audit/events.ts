@@ -14,6 +14,10 @@ export const AUDIT_ACTIONS = {
   PROFILE_EMAIL_CHANGED: "profile.email_changed",
   CONDOMINIUM_CREATED: "condominium.created",
   CONDOMINIUM_UPDATED: "condominium.updated",
+  DOCUMENT_UPLOADED: "document.uploaded",
+  DOCUMENT_REPLACED: "document.replaced",
+  DOCUMENT_DELETED: "document.deleted",
+  DOCUMENT_DOWNLOADED: "document.downloaded",
   SECURITY_ACCESS_DENIED: "security.access_denied",
   SECURITY_ROLE_DENIED: "security.role_denied",
 } as const;
