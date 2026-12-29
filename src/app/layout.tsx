@@ -1,20 +1,41 @@
 import type { Metadata, Viewport } from "next";
+import { Geist, Geist_Mono, Inter } from "next/font/google";
+
+import { BRAND } from "@/lib/brand";
 
 import "./globals.css";
 
+const geist = Geist({
+  subsets: ["latin"],
+  variable: "--font-geist",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
+  applicationName: BRAND.productName,
   title: {
-    default: "Síndico Assistente IA",
-    template: "%s | Síndico Assistente IA",
+    default: BRAND.productName,
+    template: `%s | ${BRAND.productName}`,
   },
-  description:
-    "Plataforma para síndicos profissionais administrarem múltiplos condomínios com segurança e isolamento de dados.",
+  description: BRAND.description,
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#ffffff",
+  themeColor: "#F6F8FA",
 };
 
 export default function RootLayout({
@@ -23,7 +44,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" className={`${geist.variable} ${inter.variable} ${geistMono.variable}`}>
       <body className="min-h-screen bg-background font-sans text-foreground antialiased">
         {children}
       </body>
