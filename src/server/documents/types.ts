@@ -33,3 +33,5 @@ export type ConfirmReplaceResult =
   { ok: true; documentId: string; message: string } | ActionErrorState;
 
 export type DeleteDocumentResult = { ok: true; message: string } | ActionErrorState;
+
+export type RetryIndexingResult = { ok: true; message: string } | ActionErrorState;

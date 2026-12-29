@@ -11,6 +11,11 @@ import {
   resolveAllowedDocumentType,
 } from "@/lib/documents/file-types";
 import { AppError, toActionState, toAppError } from "@/lib/errors";
+import {
+  isIndexableMimeType,
+  isIndexingStale,
+  normalizeIndexingStatus,
+} from "@/lib/indexing/status";
 import { describeError, logger } from "@/lib/logger";
 import { fieldErrorsFromZod, getFormString } from "@/lib/validation/helpers";
 import {
@@ -47,7 +52,9 @@ import type {
   DocumentDownloadResult,
   PrepareReplaceResult,
   PrepareUploadResult,
+  RetryIndexingResult,
 } from "@/server/documents/types";
+import { scheduleDocumentIndexing } from "@/server/indexing/service";
 
 function toActionError(error: AppError): ActionErrorState {
   return { ...toActionState(error), ok: false };
@@ -90,6 +97,67 @@ async function auditAccessDenied(params: {
       reason: "not_found_or_forbidden",
     },
   });
+}
+
+interface SessionCapableSupabaseClient {
+  auth: {
+    getSession: () => Promise<{
+      data: { session: { access_token?: string } | null };
+    }>;
+  };
+}
+
+/**
+ * Agenda a indexação (via `after()`) para documentos indexáveis, capturando o
+ * JWT da sessão antes da resposta. Qualquer falha no agendamento é registrada
+ * sem quebrar a operação principal (o documento fica `pending` e pode ser
+ * reindexado manualmente).
+ */
+async function scheduleIndexingForDocument(params: {
+  supabase: SessionCapableSupabaseClient;
+  condominiumId: string;
+  documentId: string;
+  mimeType: string;
+  userId: string;
+  organizationId: string;
+}): Promise<void> {
+  if (!isIndexableMimeType(params.mimeType)) {
+    return;
+  }
+
+  try {
+    const { data } = await params.supabase.auth.getSession();
+    const accessToken = data.session?.access_token;
+
+    if (!accessToken) {
+      logger.warn("document.indexing_schedule_skipped", {
+        userId: params.userId,
+        organizationId: params.organizationId,
+        condominiumId: params.condominiumId,
+        documentId: params.documentId,
+        action: "schedule_document_indexing",
+        errorCode: "MISSING_SESSION_TOKEN",
+      });
+      return;
+    }
+
+    scheduleDocumentIndexing({
+      condominiumId: params.condominiumId,
+      documentId: params.documentId,
+      userId: params.userId,
+      accessToken,
+    });
+  } catch (error) {
+    logger.warn("document.indexing_schedule_skipped", {
+      userId: params.userId,
+      organizationId: params.organizationId,
+      condominiumId: params.condominiumId,
+      documentId: params.documentId,
+      action: "schedule_document_indexing",
+      errorCode: "SCHEDULE_FAILED",
+      ...describeError(error),
+    });
+  }
 }
 
 export async function prepareDocumentUploadAction(
@@ -315,6 +383,15 @@ export async function confirmDocumentUploadAction(
 
     return toActionError(appError);
   }
+
+  await scheduleIndexingForDocument({
+    supabase: auth.supabase,
+    condominiumId,
+    documentId,
+    mimeType: allowedType.mimeType,
+    userId: auth.context.user.id,
+    organizationId,
+  });
 
   revalidatePath(`/condominios/${condominiumId}/documentos`);
 
@@ -605,6 +682,15 @@ export async function confirmDocumentReplaceAction(
       await removeDocumentObject(auth.supabase, result.document.storage_path);
     }
 
+    await scheduleIndexingForDocument({
+      supabase: auth.supabase,
+      condominiumId,
+      documentId,
+      mimeType: allowedType.mimeType,
+      userId: auth.context.user.id,
+      organizationId,
+    });
+
     revalidatePath(`/condominios/${condominiumId}/documentos`);
     revalidatePath(`/condominios/${condominiumId}/documentos/${documentId}`);
 
@@ -704,6 +790,117 @@ export async function deleteDocumentAction(formData: FormData): Promise<DeleteDo
         ...describeError(error),
       });
       captureDocumentException(error, appError.code, "delete_document");
+    }
+
+    return toActionError(appError);
+  }
+}
+
+export async function retryDocumentIndexingAction(
+  formData: FormData,
+): Promise<RetryIndexingResult> {
+  const parsed = documentActionIdsSchema.safeParse({
+    condominiumId: getFormString(formData, "condominiumId"),
+    documentId: getFormString(formData, "documentId"),
+  });
+
+  if (!parsed.success) {
+    return { ok: false, fieldErrors: fieldErrorsFromZod(parsed.error) };
+  }
+
+  const auth = await getActionAuthContext();
+
+  if (!auth.ok) {
+    return toActionError(auth.error);
+  }
+
+  const organizationId = auth.context.organization.id;
+  const { condominiumId, documentId } = parsed.data;
+
+  try {
+    const result = await getDocumentForCondominium(
+      auth.supabase,
+      organizationId,
+      condominiumId,
+      documentId,
+    );
+
+    if (!result) {
+      await auditAccessDenied({
+        actorUserId: auth.context.user.id,
+        organizationId,
+        operation: "retry_document_indexing",
+        resourceType: "document",
+        resourceId: documentId,
+      });
+      return toActionError(new AppError("DOCUMENT_NOT_FOUND"));
+    }
+
+    const document = result.document;
+
+    if (!isIndexableMimeType(document.mime_type)) {
+      return toActionError(new AppError("DOCUMENT_NOT_INDEXABLE"));
+    }
+
+    const status = normalizeIndexingStatus(document.indexing_status);
+
+    if (status === "indexed") {
+      return { ok: true, message: "Documento já está indexado." };
+    }
+
+    if (status === "indexing" && !isIndexingStale(status, document.indexing_started_at)) {
+      return { ok: true, message: "A indexação já está em andamento." };
+    }
+
+    let accessToken: string | undefined;
+
+    try {
+      const { data } = await auth.supabase.auth.getSession();
+      accessToken = data.session?.access_token;
+    } catch {
+      accessToken = undefined;
+    }
+
+    if (!accessToken) {
+      logger.warn("document.indexing_schedule_skipped", {
+        userId: auth.context.user.id,
+        organizationId,
+        condominiumId,
+        documentId,
+        action: "retry_document_indexing",
+        errorCode: "MISSING_SESSION_TOKEN",
+      });
+      return toActionError(
+        new AppError("SERVICE_UNAVAILABLE", {
+          userMessage: "Não foi possível iniciar a indexação agora. Tente novamente em instantes.",
+        }),
+      );
+    }
+
+    scheduleDocumentIndexing({
+      condominiumId,
+      documentId,
+      userId: auth.context.user.id,
+      accessToken,
+    });
+
+    revalidatePath(`/condominios/${condominiumId}/documentos/${documentId}`);
+    revalidatePath(`/condominios/${condominiumId}/documentos`);
+
+    return { ok: true, message: "Indexação solicitada." };
+  } catch (error) {
+    const appError = toAppError(error);
+
+    if (appError.code === "SERVICE_UNAVAILABLE" || appError.code === "UNKNOWN") {
+      logger.error("document.retry_indexing_failed", {
+        userId: auth.context.user.id,
+        organizationId,
+        condominiumId,
+        documentId,
+        errorCode: appError.code,
+        ...describeError(error),
+      });
+      captureDocumentException(error, appError.code, "retry_indexing");
     }
 
     return toActionError(appError);

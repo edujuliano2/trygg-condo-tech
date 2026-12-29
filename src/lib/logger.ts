@@ -18,6 +18,9 @@ export interface LogFields {
   action?: string;
   userId?: string;
   organizationId?: string;
+  condominiumId?: string;
+  documentId?: string;
+  conversationId?: string;
   durationMs?: number;
   errorCode?: string;
   errorName?: string;
@@ -36,6 +39,9 @@ const ALLOWED_FIELDS: ReadonlyArray<keyof LogFields> = [
   "action",
   "userId",
   "organizationId",
+  "condominiumId",
+  "documentId",
+  "conversationId",
   "durationMs",
   "errorCode",
   "errorName",
