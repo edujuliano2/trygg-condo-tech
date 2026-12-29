@@ -83,9 +83,10 @@ Design System e identidade visual: governança (approval, ADR-015, DESIGN_SYSTEM
 - Ajuste de testes existentes: nenhum teste precisou ser alterado; a API/variantes dos primitivos foi preservada (alturas/raios apenas ampliados).
 - Observação: `next/font/google` requer acesso à rede no build (local e Vercel funcionaram).
 
-## 6. Deploy de produção (Vercel)
+## 6. Deploy de produção (Vercel) — executado
 
-- A registrar após o merge do PR #22 em `main` (auto-deploy; verificação de `dpl_...` READY e rotas/headers em `https://trygg-condo-tech.vercel.app`, incluindo `/design-system` → 307 login e `/icon.svg` → 200).
+- **Deploy (auto-deploy após merge do PR #22 em `main`):** `dpl_7RZ7oEzF58Sb4fCbt3shvKT9gBav` — **READY**, `target: production`, commit `2749099d57c3be176e7af67a633443e72b4bf50d`, branch `main`; URL `https://trygg-condo-tech-dn1zb4124-ejulian.vercel.app`; aliases `https://trygg-condo-tech.vercel.app` (+ `-ejulian`/`-git-main-ejulian`). Build concluído sem erros (inclui `/design-system` e `/icon.svg`).
+- **Validações HTTP em `https://trygg-condo-tech.vercel.app`:** `/` 200, `/login` 200, `/cadastro` 200; `/perfil` 307 → login; `/condominios` 307 → login; **`/design-system` 307 → `/login?next=%2Fpainel`** (protegida); `/icon.svg` 200 (`Content-Type: image/svg+xml`). Headers de segurança presentes (HSTS, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`); `x-powered-by` ausente.
 
 ## 7. Pendências para as próximas etapas
 
