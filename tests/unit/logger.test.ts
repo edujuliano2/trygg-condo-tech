@@ -68,6 +68,21 @@ describe("logger", () => {
     expect(parsed).not.toHaveProperty("token");
   });
 
+  it("redige e-mail/token em errorMessage antes de logar", () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    logger.error("request.error", {
+      errorCode: "UNKNOWN",
+      errorName: "Error",
+      errorMessage: "Falha para user@example.com com Bearer abc123",
+    });
+
+    const parsed = JSON.parse(errorSpy.mock.calls[0]?.[0] as string) as Record<string, unknown>;
+    expect(parsed.errorMessage).not.toContain("user@example.com");
+    expect(parsed.errorMessage).not.toContain("abc123");
+    expect(parsed.errorMessage).toContain("[Filtered]");
+  });
+
   it("describeError extrai apenas nome e mensagem", () => {
     const error = new TypeError("falha interna");
     expect(describeError(error)).toEqual({
