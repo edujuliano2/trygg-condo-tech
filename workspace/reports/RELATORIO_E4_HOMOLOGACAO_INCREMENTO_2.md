@@ -51,9 +51,24 @@ Ambiente local: Windows, Node `v24.19.0`, npm `11.17.0`.
 | Verificações SQL E1/E4 | Estrutura/RLS/grants/policies/bucket/cota/auditoria aprovadas; resíduo 0 (detalhes nos relatórios E1 e neste) |
 | Verificação Storage HTTP read-only | Bucket privado confirmado; acesso público/anon negado |
 
-## 5. Deploy em produção (Vercel) e validações HTTP
+## 5. Deploy em produção (Vercel) e validações HTTP — executado
 
-- Após merge do PR #12 em `main`, o Vercel executa auto-deploy de produção do projeto `trygg-condo-tech` (URL `https://trygg-condo-tech.vercel.app`). O resultado (ID, estado READY, URLs e status HTTP das rotas públicas/protegidas/novas de documentos e headers de segurança) é verificado via MCP Vercel e registrado no fechamento desta entrega.
+- **Deploy de produção (auto-deploy após merge do PR #12 em `main`):**
+  - ID: `dpl_71Zt6QeHVVRczGaaozNr1KyhRVYc`
+  - Estado: **READY** (`target: production`, commit `f4d45f6350c9b172468caab59f7ff49e71e458a0`, branch `main`)
+  - URL do deploy: `https://trygg-condo-tech-1etwyvi89-ejulian.vercel.app`
+  - Aliases: **`https://trygg-condo-tech.vercel.app`**, `trygg-condo-tech-ejulian.vercel.app`, `trygg-condo-tech-git-main-ejulian.vercel.app`
+  - Build concluído em ~2 min; sem erro de build.
+- **Validações HTTP em `https://trygg-condo-tech.vercel.app`:**
+  - `/` → **200**; `/login` → **200**; `/cadastro` → **200**
+  - `/perfil` → **307** → `/login?next=%2Fperfil`
+  - `/condominios` → **307** → `/login?next=%2Fcondominios`
+  - `/condominios/<uuid>/documentos` → **307** → `/login?next=%2Fcondominios%2F<uuid>%2Fdocumentos` (sem vazar dados)
+  - `/condominios/<uuid>/documentos/novo` → **307** → login
+  - `/condominios/<uuid>/documentos/<uuid>` → **307** → login
+  - `/condominios/<uuid>/documentos/<uuid>/substituir` → **307** → login
+- **Headers de segurança (`HEAD/GET /` em produção):** `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()`; `x-powered-by` ausente.
+- **Storage público (leitura):** `GET /storage/v1/object/public/condominium-documents/probe` → **400**; `GET /storage/v1/object/condominium-documents/probe/file.pdf` com anon → **400** (bucket privado; sem URL pública).
 
 ## 6. Limitações e pendências para o PO
 
