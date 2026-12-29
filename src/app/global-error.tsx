@@ -28,11 +28,13 @@ export default function GlobalError({
           alignItems: "center",
           justifyContent: "center",
           fontFamily: "system-ui, -apple-system, sans-serif",
+          color: "CanvasText",
+          background: "Canvas",
         }}
       >
         <main style={{ maxWidth: 420, padding: 24, textAlign: "center" }}>
           <h1 style={{ fontSize: 22, fontWeight: 600, marginBottom: 12 }}>Algo deu errado</h1>
-          <p style={{ fontSize: 14, color: "#555", marginBottom: 16 }}>
+          <p style={{ fontSize: 14, color: "GrayText", marginBottom: 16 }}>
             Não foi possível carregar a aplicação agora. Tente novamente em instantes.
           </p>
           <button
@@ -41,8 +43,9 @@ export default function GlobalError({
             style={{
               padding: "8px 16px",
               borderRadius: 6,
-              border: "1px solid #ccc",
-              background: "#fff",
+              border: "1px solid GrayText",
+              background: "Canvas",
+              color: "CanvasText",
               cursor: "pointer",
             }}
           >
