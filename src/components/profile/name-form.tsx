@@ -114,7 +114,7 @@ export function NameForm({ initialName }: NameFormProps) {
               {...register("full_name")}
             />
             {errors.full_name ? (
-              <p id="profile-full-name-error" className="text-sm text-destructive">
+              <p id="profile-full-name-error" className="text-sm text-destructive-strong">
                 {errors.full_name.message}
               </p>
             ) : (

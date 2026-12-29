@@ -101,7 +101,11 @@ export function SignUpForm() {
               {...register("full_name")}
             />
             {errors.full_name ? (
-              <p id="signup-full-name-error" role="alert" className="text-sm text-destructive">
+              <p
+                id="signup-full-name-error"
+                role="alert"
+                className="text-sm text-destructive-strong"
+              >
                 {errors.full_name.message}
               </p>
             ) : null}
@@ -119,7 +123,7 @@ export function SignUpForm() {
               {...register("email")}
             />
             {errors.email ? (
-              <p id="signup-email-error" role="alert" className="text-sm text-destructive">
+              <p id="signup-email-error" role="alert" className="text-sm text-destructive-strong">
                 {errors.email.message}
               </p>
             ) : null}
@@ -136,7 +140,11 @@ export function SignUpForm() {
               {...register("password")}
             />
             {errors.password ? (
-              <p id="signup-password-error" role="alert" className="text-sm text-destructive">
+              <p
+                id="signup-password-error"
+                role="alert"
+                className="text-sm text-destructive-strong"
+              >
                 {errors.password.message}
               </p>
             ) : (
@@ -162,7 +170,7 @@ export function SignUpForm() {
               <p
                 id="signup-confirm-password-error"
                 role="alert"
-                className="text-sm text-destructive"
+                className="text-sm text-destructive-strong"
               >
                 {errors.confirmPassword.message}
               </p>

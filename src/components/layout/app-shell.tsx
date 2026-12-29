@@ -72,7 +72,7 @@ export function AppShell({
         Pular para o conteúdo
       </a>
 
-      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:flex lg:w-64 lg:flex-col border-r border-sidebar-border bg-sidebar">
+      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:flex lg:w-72 lg:flex-col border-r border-sidebar-border bg-sidebar">
         <div className="flex flex-col gap-1 border-b border-sidebar-border px-4 py-4">
           <Link
             href="/painel"
@@ -87,7 +87,7 @@ export function AppShell({
         </div>
       </aside>
 
-      <div className="flex min-h-screen flex-col lg:pl-64">
+      <div className="flex min-h-screen flex-col lg:pl-72">
         <header className="sticky top-0 z-30 flex min-h-16 items-center gap-2 border-b border-border bg-card/95 px-4 backdrop-blur lg:px-6">
           <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
             <SheetTrigger asChild>
@@ -95,7 +95,7 @@ export function AppShell({
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="lg:hidden"
+                className="size-11 lg:hidden"
                 aria-label="Abrir navegação"
               >
                 <Menu className="size-5" aria-hidden="true" />
@@ -143,7 +143,7 @@ export function AppShell({
         <div
           id="conteudo-principal"
           tabIndex={-1}
-          className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 outline-none lg:px-8 lg:pb-10"
+          className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-[calc(6rem+env(safe-area-inset-bottom))] outline-none lg:px-8 lg:pb-10"
         >
           {children}
         </div>
@@ -151,7 +151,7 @@ export function AppShell({
 
       <nav
         aria-label="Navegação inferior"
-        className="fixed inset-x-0 bottom-0 z-30 flex border-t border-border bg-card/95 backdrop-blur lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 flex border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
       >
         {bottomItems.map((item) => {
           const Icon = item.icon;
@@ -166,7 +166,9 @@ export function AppShell({
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex min-h-14 flex-1 flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-medium transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none",
-                  active ? "text-primary" : "text-muted-foreground hover:text-foreground",
+                  active
+                    ? "bg-primary/5 text-primary"
+                    : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 <Icon className="size-5" aria-hidden="true" />

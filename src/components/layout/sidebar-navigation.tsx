@@ -11,7 +11,7 @@ interface SidebarNavigationProps {
 }
 
 const ITEM_BASE =
-  "flex min-h-10 w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none";
+  "flex min-h-11 w-full items-center gap-2.5 rounded-md px-3 py-2 text-[13px] font-medium transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none lg:min-h-10";
 const ITEM_ACTIVE = "bg-sidebar-accent text-sidebar-accent-foreground";
 const ITEM_IDLE =
   "text-sidebar-foreground/80 hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground";
@@ -61,15 +61,11 @@ export function SidebarNavigation({ pathname, sections, onNavigate }: SidebarNav
                     {isSoon ? (
                       <Badge
                         variant="outline"
-                        className="ml-auto border-border px-1.5 py-0 text-[10px] font-medium text-muted-foreground"
+                        className="ml-auto shrink-0 border-border px-1.5 py-0 text-[10px] font-medium text-muted-foreground"
                       >
                         Em breve
                       </Badge>
-                    ) : (
-                      <span className="ml-auto hidden text-[10px] font-normal text-muted-foreground xl:inline">
-                        Escolha um condomínio
-                      </span>
-                    )}
+                    ) : null}
                   </span>
                 </li>
               );

@@ -266,7 +266,7 @@ export function DocumentReplaceForm({
               aria-describedby={fileError ? "replace-file-error" : "replace-file-hint"}
             />
             {fileError ? (
-              <p id="replace-file-error" className="text-sm text-destructive">
+              <p id="replace-file-error" className="text-sm text-destructive-strong">
                 {fileError}
               </p>
             ) : (

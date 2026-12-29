@@ -157,7 +157,7 @@ export function CondominiumForm({ mode, condominium }: CondominiumFormProps) {
               {...register("name")}
             />
             {errors.name ? (
-              <p id="condominium-name-error" className="text-sm text-destructive">
+              <p id="condominium-name-error" className="text-sm text-destructive-strong">
                 {errors.name.message}
               </p>
             ) : (
@@ -181,7 +181,7 @@ export function CondominiumForm({ mode, condominium }: CondominiumFormProps) {
               {...register("address")}
             />
             {errors.address ? (
-              <p id="condominium-address-error" className="text-sm text-destructive">
+              <p id="condominium-address-error" className="text-sm text-destructive-strong">
                 {errors.address.message}
               </p>
             ) : (

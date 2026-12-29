@@ -280,7 +280,7 @@ export function DocumentUploadForm({ condominiumId, condominiumName }: DocumentU
               aria-describedby={fileError ? "document-file-error" : "document-file-hint"}
             />
             {fileError ? (
-              <p id="document-file-error" className="text-sm text-destructive">
+              <p id="document-file-error" className="text-sm text-destructive-strong">
                 {fileError}
               </p>
             ) : (
@@ -304,7 +304,7 @@ export function DocumentUploadForm({ condominiumId, condominiumName }: DocumentU
               {...register("title")}
             />
             {errors.title ? (
-              <p id="document-title-error" className="text-sm text-destructive">
+              <p id="document-title-error" className="text-sm text-destructive-strong">
                 {errors.title.message}
               </p>
             ) : (
@@ -327,7 +327,7 @@ export function DocumentUploadForm({ condominiumId, condominiumName }: DocumentU
               {...register("description")}
             />
             {errors.description ? (
-              <p id="document-description-error" className="text-sm text-destructive">
+              <p id="document-description-error" className="text-sm text-destructive-strong">
                 {errors.description.message}
               </p>
             ) : (

@@ -6,7 +6,7 @@ const STATUS_STYLES: Record<IndexingStatus, string> = {
   indexed: "border-primary/20 bg-primary/10 text-primary",
   pending: "border-border bg-secondary text-secondary-foreground",
   indexing: "border-border bg-secondary text-secondary-foreground",
-  failed: "border-destructive/30 bg-destructive/10 text-destructive",
+  failed: "border-destructive/30 bg-destructive/10 text-destructive-strong",
   not_indexed: "border-border bg-muted text-muted-foreground",
 };
 

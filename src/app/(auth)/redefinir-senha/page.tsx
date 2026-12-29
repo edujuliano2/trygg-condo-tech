@@ -45,7 +45,7 @@ export default async function ResetPasswordPage({ searchParams }: ResetPasswordP
       <main>
         <Card className="shadow-md">
           <CardHeader className="gap-2">
-            <div className="flex size-11 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+            <div className="flex size-11 items-center justify-center rounded-full bg-destructive/10 text-destructive-strong">
               <AlertTriangle className="size-5" aria-hidden="true" />
             </div>
             <CardTitle className="text-xl">Link inválido ou expirado</CardTitle>

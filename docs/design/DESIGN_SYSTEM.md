@@ -44,11 +44,13 @@ Definidos como CSS variables em `:root` (tema claro) com bloco `.dark` preparado
 | Accent foreground | `--accent-foreground` | `#172B4D` | Texto sobre accent |
 | Success | `--success` | `#16836B` | Confirmações, estados positivos |
 | Success foreground | `--success-foreground` | `#FFFFFF` | Texto sobre success |
+| Success strong | `--success-strong` | `#116B57` | Texto success em fundo claro (contraste AA — Etapa D) |
 | Warning | `--warning` | `#C58A43` | Alertas/atenção (superfícies/ícones/bordas) |
 | Warning foreground | `--warning-foreground` | `#172B4D` | Texto sobre superfícies preenchidas com warning |
 | Warning strong | `--warning-strong` | `#8C5E24` | Texto de alerta em fundo claro (contraste AA) |
 | Destructive | `--destructive` | `#C64F52` | Erros, exclusão, ações destrutivas |
 | Destructive foreground | `--destructive-foreground` | `#FFFFFF` | Texto sobre destructive |
+| Destructive strong | `--destructive-strong` | `#A63E41` | Texto destructive em fundo claro (contraste AA — Etapa D) |
 | Border / Input | `--border` / `--input` | `#DCE3EA` | Bordas discretas, contornos de campos |
 | Ring | `--ring` | `#B8794B` | Anel de foco visível (copper) |
 | Copper (Accent Copper) | `--copper` | `#B8794B` | Acento de marca: ícones, detalhes, marca, foco |
@@ -57,7 +59,7 @@ Definidos como CSS variables em `:root` (tema claro) com bloco `.dark` preparado
 | Charts | `--chart-1..5` | `#172B4D`, `#16836B`, `#B8794B`, `#C58A43`, `#5B6B7F` | Séries de gráficos |
 | Sidebar | `--sidebar*` | Derivados de surface/primary/copper | Navegação lateral (Etapa C) |
 
-- **Contraste:** `foreground`/`muted-foreground`/`primary`/`success`/`destructive` foram escolhidos para AA sobre `#F6F8FA`/`#FFFFFF`. Para texto em tom de alerta use `text-warning-strong`; para texto em tom copper use `text-copper-strong`. `warning`/`copper` puros são para fundos, bordas, ícones e detalhes.
+- **Contraste:** `foreground`/`muted-foreground`/`primary`/`success`/`destructive` foram escolhidos para AA sobre `#FFFFFF`; para texto de sucesso/erro em fundos claros (`#F6F8FA` ou superfícies com tint) use `text-success-strong` e `text-destructive-strong` (Etapa D). Para texto em tom de alerta use `text-warning-strong`; para texto em tom copper use `text-copper-strong`. `warning`/`copper` puros são para fundos, bordas, ícones e detalhes.
 - **Tema escuro:** `.dark` redefine os mesmos tokens (fundo `#0F1722`, superfícies `#16202E`, texto `#E6ECF3`, etc.) para futura ativação; **não há seletor de tema** nesta fase.
 - **Uso proibido:** hex em componentes, classes arbitrárias de cor (`bg-[#...]`), cores nomeadas fora dos tokens.
 

@@ -73,11 +73,11 @@ export function ConversationDeleteButton({
 
   return (
     <div className="flex flex-col items-start gap-1.5" role="group" aria-label="Confirmar exclusão">
-      <p className="text-xs text-destructive">
+      <p className="text-xs text-destructive-strong">
         Excluir esta conversa e suas mensagens? Ação irreversível.
       </p>
       {error ? (
-        <p className="text-xs text-destructive" role="alert">
+        <p className="text-xs text-destructive-strong" role="alert">
           {error}
         </p>
       ) : null}

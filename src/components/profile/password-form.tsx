@@ -129,7 +129,7 @@ export function PasswordForm() {
               {...register("currentPassword")}
             />
             {errors.currentPassword ? (
-              <p id="profile-current-password-error" className="text-sm text-destructive">
+              <p id="profile-current-password-error" className="text-sm text-destructive-strong">
                 {errors.currentPassword.message}
               </p>
             ) : null}
@@ -148,7 +148,7 @@ export function PasswordForm() {
               {...register("newPassword")}
             />
             {errors.newPassword ? (
-              <p id="profile-new-password-error" className="text-sm text-destructive">
+              <p id="profile-new-password-error" className="text-sm text-destructive-strong">
                 {errors.newPassword.message}
               </p>
             ) : (
@@ -171,7 +171,7 @@ export function PasswordForm() {
               {...register("confirmPassword")}
             />
             {errors.confirmPassword ? (
-              <p id="profile-confirm-password-error" className="text-sm text-destructive">
+              <p id="profile-confirm-password-error" className="text-sm text-destructive-strong">
                 {errors.confirmPassword.message}
               </p>
             ) : null}

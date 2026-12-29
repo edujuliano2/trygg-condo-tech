@@ -50,7 +50,7 @@ export function FormField({
       </Label>
       {control}
       {error ? (
-        <p id={errorId} role="alert" className="text-sm text-destructive">
+        <p id={errorId} role="alert" className="text-sm text-destructive-strong">
           {error}
         </p>
       ) : hint ? (

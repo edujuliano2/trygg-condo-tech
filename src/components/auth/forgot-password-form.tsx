@@ -101,7 +101,7 @@ export function ForgotPasswordForm() {
               {...register("email")}
             />
             {errors.email ? (
-              <p id="forgot-email-error" role="alert" className="text-sm text-destructive">
+              <p id="forgot-email-error" role="alert" className="text-sm text-destructive-strong">
                 {errors.email.message}
               </p>
             ) : null}

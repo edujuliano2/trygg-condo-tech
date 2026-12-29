@@ -155,7 +155,7 @@ export function EmailForm({ currentEmail, pendingEmail }: EmailFormProps) {
               {...register("newEmail")}
             />
             {errors.newEmail ? (
-              <p id="profile-new-email-error" className="text-sm text-destructive">
+              <p id="profile-new-email-error" className="text-sm text-destructive-strong">
                 {errors.newEmail.message}
               </p>
             ) : null}
@@ -172,7 +172,7 @@ export function EmailForm({ currentEmail, pendingEmail }: EmailFormProps) {
               {...register("currentPassword")}
             />
             {errors.currentPassword ? (
-              <p id="profile-email-password-error" className="text-sm text-destructive">
+              <p id="profile-email-password-error" className="text-sm text-destructive-strong">
                 {errors.currentPassword.message}
               </p>
             ) : null}

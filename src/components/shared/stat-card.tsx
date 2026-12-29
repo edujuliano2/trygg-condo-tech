@@ -7,8 +7,8 @@ import { cn } from "@/lib/utils";
 type StatTrend = "up" | "down" | "neutral";
 
 const TREND_STYLES: Record<StatTrend, string> = {
-  up: "text-success",
-  down: "text-destructive",
+  up: "text-success-strong",
+  down: "text-destructive-strong",
   neutral: "text-muted-foreground",
 };
 

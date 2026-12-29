@@ -43,7 +43,7 @@ export function UserMenu({ userEmail, userName, organizationName, role }: UserMe
           <button
             type="button"
             aria-label="Menu do usuário"
-            className="flex min-h-10 items-center gap-2 rounded-full border border-border bg-card py-1 pr-2.5 pl-1 text-left transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+            className="flex min-h-11 items-center gap-2 rounded-full border border-border bg-card py-1 pr-2.5 pl-1 text-left transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none sm:min-h-10"
           >
             <Avatar className="size-8">
               <AvatarFallback className="text-xs">{getInitials(displayName)}</AvatarFallback>
