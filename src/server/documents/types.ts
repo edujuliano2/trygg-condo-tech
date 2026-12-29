@@ -26,3 +26,10 @@ export type ConfirmUploadResult =
   { ok: true; documentId: string; message: string } | ActionErrorState;
 
 export type DocumentDownloadResult = { ok: true; url: string } | ActionErrorState;
+
+export type PrepareReplaceResult = PrepareUploadResult;
+
+export type ConfirmReplaceResult =
+  { ok: true; documentId: string; message: string } | ActionErrorState;
+
+export type DeleteDocumentResult = { ok: true; message: string } | ActionErrorState;

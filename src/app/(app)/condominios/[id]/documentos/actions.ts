@@ -14,9 +14,11 @@ import { AppError, toActionState, toAppError } from "@/lib/errors";
 import { describeError, logger } from "@/lib/logger";
 import { fieldErrorsFromZod, getFormString } from "@/lib/validation/helpers";
 import {
+  confirmDocumentReplaceSchema,
   confirmDocumentUploadSchema,
   documentActionIdsSchema,
   normalizeDocumentDescription,
+  prepareDocumentReplaceSchema,
   prepareDocumentUploadSchema,
   resolveDocumentTitle,
 } from "@/lib/validation/document";
@@ -25,9 +27,11 @@ import { AUDIT_ACTIONS } from "@/server/audit/events";
 import { getActionAuthContext } from "@/server/auth/get-auth-context";
 import {
   createDocumentRecord,
+  deleteDocumentRecord,
   getCondominiumForOrganization,
   getDocumentForCondominium,
   getOrganizationStorageUsage,
+  updateDocumentFileRecord,
 } from "@/server/documents/service";
 import {
   createSignedDownloadUrl,
@@ -37,8 +41,11 @@ import {
 } from "@/server/documents/storage";
 import type {
   ActionErrorState,
+  ConfirmReplaceResult,
   ConfirmUploadResult,
+  DeleteDocumentResult,
   DocumentDownloadResult,
+  PrepareReplaceResult,
   PrepareUploadResult,
 } from "@/server/documents/types";
 
@@ -384,6 +391,319 @@ export async function requestDocumentDownloadAction(
         ...describeError(error),
       });
       captureDocumentException(error, appError.code, "download_document");
+    }
+
+    return toActionError(appError);
+  }
+}
+
+export async function prepareDocumentReplaceAction(
+  formData: FormData,
+): Promise<PrepareReplaceResult> {
+  const parsed = prepareDocumentReplaceSchema.safeParse({
+    condominiumId: getFormString(formData, "condominiumId"),
+    documentId: getFormString(formData, "documentId"),
+    originalFilename: getFormString(formData, "originalFilename"),
+    mimeType: getFormString(formData, "mimeType"),
+    sizeBytes: getFormString(formData, "sizeBytes"),
+  });
+
+  if (!parsed.success) {
+    return { ok: false, fieldErrors: fieldErrorsFromZod(parsed.error) };
+  }
+
+  const allowedType = resolveAllowedDocumentType(
+    parsed.data.originalFilename,
+    parsed.data.mimeType,
+  );
+  const extension = getCanonicalExtension(parsed.data.originalFilename);
+
+  if (!allowedType || !extension) {
+    return toActionError(new AppError("FILE_TYPE_NOT_ALLOWED"));
+  }
+
+  const auth = await getActionAuthContext();
+
+  if (!auth.ok) {
+    return toActionError(auth.error);
+  }
+
+  const organizationId = auth.context.organization.id;
+  const { condominiumId, documentId } = parsed.data;
+
+  try {
+    const result = await getDocumentForCondominium(
+      auth.supabase,
+      organizationId,
+      condominiumId,
+      documentId,
+    );
+
+    if (!result) {
+      await auditAccessDenied({
+        actorUserId: auth.context.user.id,
+        organizationId,
+        operation: "prepare_document_replace",
+        resourceType: "document",
+        resourceId: documentId,
+      });
+      return toActionError(new AppError("DOCUMENT_NOT_FOUND"));
+    }
+
+    const usage = await getOrganizationStorageUsage(auth.supabase, organizationId);
+    const projectedUsage = usage - result.document.size_bytes + parsed.data.sizeBytes;
+
+    if (projectedUsage > MAX_ORGANIZATION_STORAGE_BYTES) {
+      return toActionError(new AppError("STORAGE_QUOTA_EXCEEDED"));
+    }
+
+    const storagePath = buildDocumentStoragePath({
+      organizationId,
+      condominiumId,
+      documentId,
+      extension,
+    });
+    const signedUpload = await createSignedUploadUrl(auth.supabase, storagePath);
+
+    return {
+      ok: true,
+      upload: {
+        documentId,
+        storagePath,
+        token: signedUpload.token,
+        signedUrl: signedUpload.signedUrl,
+        title: result.document.title,
+        description: result.document.description,
+        originalFilename: parsed.data.originalFilename,
+        mimeType: allowedType.mimeType,
+        extension,
+        sizeBytes: parsed.data.sizeBytes,
+      },
+    };
+  } catch (error) {
+    const appError = toAppError(error);
+
+    if (appError.code === "SERVICE_UNAVAILABLE" || appError.code === "UNKNOWN") {
+      logger.error("document.prepare_replace_failed", {
+        userId: auth.context.user.id,
+        organizationId,
+        errorCode: appError.code,
+        ...describeError(error),
+      });
+      captureDocumentException(error, appError.code, "prepare_replace");
+    }
+
+    return toActionError(appError);
+  }
+}
+
+export async function confirmDocumentReplaceAction(
+  formData: FormData,
+): Promise<ConfirmReplaceResult> {
+  const parsed = confirmDocumentReplaceSchema.safeParse({
+    condominiumId: getFormString(formData, "condominiumId"),
+    documentId: getFormString(formData, "documentId"),
+    storagePath: getFormString(formData, "storagePath"),
+    originalFilename: getFormString(formData, "originalFilename"),
+    mimeType: getFormString(formData, "mimeType"),
+    sizeBytes: getFormString(formData, "sizeBytes"),
+  });
+
+  if (!parsed.success) {
+    return { ok: false, fieldErrors: fieldErrorsFromZod(parsed.error) };
+  }
+
+  const allowedType = resolveAllowedDocumentType(
+    parsed.data.originalFilename,
+    parsed.data.mimeType,
+  );
+  const extension = getCanonicalExtension(parsed.data.originalFilename);
+
+  if (!allowedType || !extension) {
+    return toActionError(new AppError("FILE_TYPE_NOT_ALLOWED"));
+  }
+
+  const auth = await getActionAuthContext();
+
+  if (!auth.ok) {
+    return toActionError(auth.error);
+  }
+
+  const organizationId = auth.context.organization.id;
+  const { condominiumId, documentId, storagePath } = parsed.data;
+
+  if (
+    !isValidDocumentStoragePath(storagePath, {
+      organizationId,
+      condominiumId,
+      documentId,
+      extension,
+    })
+  ) {
+    logger.warn("document.invalid_replace_storage_path", {
+      userId: auth.context.user.id,
+      organizationId,
+      errorCode: "UPLOAD_CONFIRMATION_FAILED",
+    });
+    return toActionError(new AppError("UPLOAD_CONFIRMATION_FAILED"));
+  }
+
+  try {
+    const result = await getDocumentForCondominium(
+      auth.supabase,
+      organizationId,
+      condominiumId,
+      documentId,
+    );
+
+    if (!result) {
+      await auditAccessDenied({
+        actorUserId: auth.context.user.id,
+        organizationId,
+        operation: "confirm_document_replace",
+        resourceType: "document",
+        resourceId: documentId,
+      });
+      await removeDocumentObject(auth.supabase, storagePath);
+      return toActionError(new AppError("DOCUMENT_NOT_FOUND"));
+    }
+
+    const usage = await getOrganizationStorageUsage(auth.supabase, organizationId);
+    const projectedUsage = usage - result.document.size_bytes + parsed.data.sizeBytes;
+
+    if (projectedUsage > MAX_ORGANIZATION_STORAGE_BYTES) {
+      await removeDocumentObject(auth.supabase, storagePath);
+      return toActionError(new AppError("STORAGE_QUOTA_EXCEEDED"));
+    }
+
+    await verifyStoredDocumentObject(auth.supabase, storagePath, {
+      extension,
+      mimeType: allowedType.mimeType,
+      sizeBytes: parsed.data.sizeBytes,
+    });
+
+    const updated = await updateDocumentFileRecord(auth.supabase, condominiumId, documentId, {
+      storagePath,
+      originalFilename: parsed.data.originalFilename,
+      mimeType: allowedType.mimeType,
+      sizeBytes: parsed.data.sizeBytes,
+    });
+
+    if (!updated) {
+      await removeDocumentObject(auth.supabase, storagePath);
+      await auditAccessDenied({
+        actorUserId: auth.context.user.id,
+        organizationId,
+        operation: "confirm_document_replace",
+        resourceType: "document",
+        resourceId: documentId,
+      });
+      return toActionError(new AppError("DOCUMENT_NOT_FOUND"));
+    }
+
+    if (result.document.storage_path !== storagePath) {
+      await removeDocumentObject(auth.supabase, result.document.storage_path);
+    }
+
+    revalidatePath(`/condominios/${condominiumId}/documentos`);
+    revalidatePath(`/condominios/${condominiumId}/documentos/${documentId}`);
+
+    return {
+      ok: true,
+      documentId,
+      message: "Documento substituído com sucesso.",
+    };
+  } catch (error) {
+    await removeDocumentObject(auth.supabase, storagePath);
+    const appError = toAppError(error);
+
+    if (appError.code === "SERVICE_UNAVAILABLE" || appError.code === "UNKNOWN") {
+      logger.error("document.confirm_replace_failed", {
+        userId: auth.context.user.id,
+        organizationId,
+        errorCode: appError.code,
+        ...describeError(error),
+      });
+      captureDocumentException(error, appError.code, "confirm_replace");
+    } else {
+      logger.warn("document.confirm_replace_failed", {
+        userId: auth.context.user.id,
+        organizationId,
+        errorCode: appError.code,
+      });
+    }
+
+    return toActionError(appError);
+  }
+}
+
+export async function deleteDocumentAction(formData: FormData): Promise<DeleteDocumentResult> {
+  const parsed = documentActionIdsSchema.safeParse({
+    condominiumId: getFormString(formData, "condominiumId"),
+    documentId: getFormString(formData, "documentId"),
+  });
+
+  if (!parsed.success) {
+    return { ok: false, fieldErrors: fieldErrorsFromZod(parsed.error) };
+  }
+
+  const auth = await getActionAuthContext();
+
+  if (!auth.ok) {
+    return toActionError(auth.error);
+  }
+
+  const organizationId = auth.context.organization.id;
+  const { condominiumId, documentId } = parsed.data;
+
+  try {
+    const result = await getDocumentForCondominium(
+      auth.supabase,
+      organizationId,
+      condominiumId,
+      documentId,
+    );
+
+    if (!result) {
+      await auditAccessDenied({
+        actorUserId: auth.context.user.id,
+        organizationId,
+        operation: "delete_document",
+        resourceType: "document",
+        resourceId: documentId,
+      });
+      return toActionError(new AppError("DOCUMENT_NOT_FOUND"));
+    }
+
+    const deleted = await deleteDocumentRecord(auth.supabase, condominiumId, documentId);
+
+    if (!deleted) {
+      await auditAccessDenied({
+        actorUserId: auth.context.user.id,
+        organizationId,
+        operation: "delete_document",
+        resourceType: "document",
+        resourceId: documentId,
+      });
+      return toActionError(new AppError("DOCUMENT_NOT_FOUND"));
+    }
+
+    await removeDocumentObject(auth.supabase, result.document.storage_path);
+
+    revalidatePath(`/condominios/${condominiumId}/documentos`);
+
+    return { ok: true, message: "Documento excluído com sucesso." };
+  } catch (error) {
+    const appError = toAppError(error);
+
+    if (appError.code === "SERVICE_UNAVAILABLE" || appError.code === "UNKNOWN") {
+      logger.error("document.delete_failed", {
+        userId: auth.context.user.id,
+        organizationId,
+        errorCode: appError.code,
+        ...describeError(error),
+      });
+      captureDocumentException(error, appError.code, "delete_document");
     }
 
     return toActionError(appError);

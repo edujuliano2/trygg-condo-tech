@@ -239,3 +239,56 @@ export async function createDocumentRecord(
 
   return data as unknown as DocumentRow;
 }
+
+export interface UpdateDocumentFileInput {
+  storagePath: string;
+  originalFilename: string;
+  mimeType: string;
+  sizeBytes: number;
+}
+
+export async function updateDocumentFileRecord(
+  supabase: ServerSupabaseClient,
+  condominiumId: string,
+  documentId: string,
+  input: UpdateDocumentFileInput,
+): Promise<boolean> {
+  const { data, error } = await supabase
+    .from("condominium_documents")
+    .update({
+      storage_path: input.storagePath,
+      original_filename: input.originalFilename,
+      mime_type: input.mimeType,
+      size_bytes: input.sizeBytes,
+    })
+    .eq("id", documentId)
+    .eq("condominium_id", condominiumId)
+    .select("id")
+    .maybeSingle();
+
+  if (error) {
+    throw mapDocumentError(error, "document.replace_failed");
+  }
+
+  return Boolean(data);
+}
+
+export async function deleteDocumentRecord(
+  supabase: ServerSupabaseClient,
+  condominiumId: string,
+  documentId: string,
+): Promise<boolean> {
+  const { data, error } = await supabase
+    .from("condominium_documents")
+    .delete()
+    .eq("id", documentId)
+    .eq("condominium_id", condominiumId)
+    .select("id")
+    .maybeSingle();
+
+  if (error) {
+    throw mapDocumentError(error, "document.delete_failed");
+  }
+
+  return Boolean(data);
+}
