@@ -1,6 +1,6 @@
 # ADR-012 — Indexação documental e busca vetorial (pgvector, chunking, embeddings, RPC com RLS e indexação assíncrona)
 
-**Status:** 🟡 **PROPOSTO — aguardando validação do Product Owner**
+**Status:** ✅ **APROVADO** pelo Product Owner em 29/12/2026 — ver `workspace/approvals/APROVACAO_PLANO_TECNICO_INCREMENTO_3_v1.0.md`
 **Data:** 29/12/2026
 **Incremento:** 3 — Assistente de IA e Busca Documental (RAG)
 **Decisores:** Engineer (proposta); validação: Product Owner

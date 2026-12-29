@@ -1,10 +1,12 @@
 # Plano Técnico — Incremento 3: Assistente de IA e Busca Documental (RAG)
 
 **Produto:** Síndico Assistente IA — Trygg Condo Tech
-**Versão do plano:** 1.0 **PROPOSTO** — aguardando validação do Product Owner
+**Versão do plano:** 1.0 (aprovada)
 **Data:** 29/12/2026
 **Autoria:** Engineer
-**Status:** 🟡 **PROPOSTO** — planejamento elaborado; **nenhuma implementação, migration, instalação de dependência ou alteração de produção foi realizada** (aguarda validação do PO e autorização explícita de implementação — PRD §15; `engineer.md` §3).
+**Status:** ✅ **APROVADO** pelo Product Owner em 29/12/2026 — plano técnico, ADRs 012/013/014 e pontos V3-01 a V3-14 aprovados; implementação do Incremento 3 (E1–E4) e publicação em produção via Vercel autorizadas (registro em `workspace/approvals/APROVACAO_PLANO_TECNICO_INCREMENTO_3_v1.0.md`).
+
+> **Definições/ajustes do Product Owner na aprovação (29/12/2026):** provedor OpenAI (D-15); **modelo de chat `gpt-4o-mini`** (substitui a recomendação inicial `gpt-6-luna`); embeddings `text-embedding-3-small`; **limite de gasto mensal de US$ 50** na conta OpenAI (o app mantém os limites D-20); `OPENAI_API_KEY` configurada na Vercel pelo PM como variável *sensitive* (produção/preview/development), junto com `OPENAI_CHAT_MODEL=gpt-4o-mini` e `OPENAI_EMBEDDING_MODEL=text-embedding-3-small` (valores/segredos nunca gravados no repositório). Demais pontos V3 aprovados conforme recomendação do Engineer.
 
 ### Fontes consultadas
 
@@ -300,7 +302,7 @@ create index ai_usage_org_question_idx
 | Item | Valor proposto (configurável) |
 |---|---|
 | Embeddings | `text-embedding-3-small` — 1536 dimensões — US$ 0,02/1M tokens |
-| Chat | `gpt-6-luna` (US$ 0,10 in / US$ 0,50 out por 1M — menor custo da linha atual); alternativa `gpt-4o-mini` (US$ 0,15 / US$ 0,60) se a conta não tiver acesso ao primeiro; configurável por `OPENAI_CHAT_MODEL` |
+| Chat | **`gpt-4o-mini` (escolha do Product Owner em 29/12/2026; US$ 0,15 in / US$ 0,60 out por 1M)**; configurável por `OPENAI_CHAT_MODEL` (valores de referência da recomendação inicial: `gpt-6-luna` US$ 0,10 / US$ 0,50) |
 | Parâmetros de chat | `temperature` baixa (~0,2), saída máxima ~800–1.000 tokens; sem tools/function calling (D-24) |
 | Retry/timeout | Embeddings: timeout 10 s, 1 retry (429/5xx/rede, backoff ~500 ms). Chat: timeout 25 s, 1 retry. Sem fallback de provedor |
 | Variáveis de ambiente | `OPENAI_API_KEY` (obrigatória para IA; opcional no schema de env para permitir build/degradação controlada; ausente → `AI_NOT_CONFIGURED`), `OPENAI_CHAT_MODEL` (default `gpt-6-luna`), `OPENAI_EMBEDDING_MODEL` (default `text-embedding-3-small`), `AI_USER_HOURLY_LIMIT` (default `20`), `AI_ORG_MONTHLY_LIMIT` (default `300`), `AI_RETRIEVAL_TOP_K` (default `8`), `AI_RETRIEVAL_MIN_SIMILARITY` (default `0.30`). Constantes em código: dimensão 1536, pergunta ≤ 2.000 chars, histórico ≤ 10 mensagens, chunk ~1.000/overlap 150, máx. 300 chunks/300k chars/300 páginas |

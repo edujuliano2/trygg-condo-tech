@@ -1,6 +1,6 @@
 # ADR-013 — Integração com provedor de IA (OpenAI), grounding/guardrails, limites de uso e registro de consumo (`ai_usage`)
 
-**Status:** 🟡 **PROPOSTO — aguardando validação do Product Owner**
+**Status:** ✅ **APROVADO** pelo Product Owner em 29/12/2026 — ver `workspace/approvals/APROVACAO_PLANO_TECNICO_INCREMENTO_3_v1.0.md` (modelo de chat definido pelo PO: `gpt-4o-mini`; limite de gasto mensal US$ 50 na conta OpenAI)
 **Data:** 29/12/2026
 **Incremento:** 3 — Assistente de IA e Busca Documental (RAG)
 **Decisores:** Engineer (proposta); validação: Product Owner

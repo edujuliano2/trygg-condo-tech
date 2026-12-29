@@ -1,6 +1,6 @@
 # ADR-014 — Assistente conversacional: conversas e mensagens privadas por usuário, citações e histórico (D-19/D-21)
 
-**Status:** 🟡 **PROPOSTO — aguardando validação do Product Owner**
+**Status:** ✅ **APROVADO** pelo Product Owner em 29/12/2026 — ver `workspace/approvals/APROVACAO_PLANO_TECNICO_INCREMENTO_3_v1.0.md`
 **Data:** 29/12/2026
 **Incremento:** 3 — Assistente de IA e Busca Documental (RAG)
 **Decisores:** Engineer (proposta); validação: Product Owner
