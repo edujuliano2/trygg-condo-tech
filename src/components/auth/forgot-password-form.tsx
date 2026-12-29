@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { Mail } from "lucide-react";
 
 import { requestPasswordResetAction } from "@/app/(auth)/recuperar-senha/actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -67,17 +68,17 @@ export function ForgotPasswordForm() {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Recuperar senha</CardTitle>
+    <Card className="shadow-md">
+      <CardHeader className="gap-2">
+        <CardTitle className="text-xl">Recuperar senha</CardTitle>
         <CardDescription>
           Informe seu e-mail para receber as instruções de redefinição de senha.
         </CardDescription>
       </CardHeader>
       <form noValidate onSubmit={handleSubmit(onSubmit)}>
-        <CardContent className="flex flex-col gap-4">
+        <CardContent className="flex flex-col gap-5">
           {successMessage ? (
-            <Alert>
+            <Alert variant="success">
               <AlertDescription>{successMessage}</AlertDescription>
             </Alert>
           ) : null}
@@ -100,20 +101,21 @@ export function ForgotPasswordForm() {
               {...register("email")}
             />
             {errors.email ? (
-              <p id="forgot-email-error" className="text-sm text-destructive">
+              <p id="forgot-email-error" role="alert" className="text-sm text-destructive">
                 {errors.email.message}
               </p>
             ) : null}
           </div>
         </CardContent>
-        <CardFooter className="mt-6 flex flex-col gap-3">
-          <Button type="submit" className="w-full" disabled={isSubmitting}>
+        <CardFooter className="mt-6 flex flex-col gap-4">
+          <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
+            <Mail className="size-4" aria-hidden="true" />
             {isSubmitting ? "Enviando..." : "Enviar instruções"}
           </Button>
-          <p className="text-center text-xs text-muted-foreground">
+          <p className="text-center text-sm text-muted-foreground">
             <Link
               href="/login"
-              className="font-medium text-foreground underline-offset-4 hover:underline"
+              className="font-medium text-foreground underline-offset-4 hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
             >
               Voltar para o login
             </Link>

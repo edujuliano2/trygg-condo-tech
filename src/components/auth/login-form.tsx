@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { LogIn } from "lucide-react";
 
 import { signInAction } from "@/app/(auth)/login/actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -63,13 +64,13 @@ export function LoginForm({ nextPath }: LoginFormProps) {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Entrar</CardTitle>
+    <Card className="shadow-md">
+      <CardHeader className="gap-2">
+        <CardTitle className="text-xl">Entrar</CardTitle>
         <CardDescription>Acesse sua conta para administrar seus condomínios.</CardDescription>
       </CardHeader>
       <form noValidate onSubmit={handleSubmit(onSubmit)}>
-        <CardContent className="flex flex-col gap-4">
+        <CardContent className="flex flex-col gap-5">
           {formError ? (
             <Alert variant="destructive">
               <AlertDescription>{formError}</AlertDescription>
@@ -88,7 +89,7 @@ export function LoginForm({ nextPath }: LoginFormProps) {
               {...register("email")}
             />
             {errors.email ? (
-              <p id="login-email-error" className="text-sm text-destructive">
+              <p id="login-email-error" role="alert" className="text-sm text-destructive">
                 {errors.email.message}
               </p>
             ) : null}
@@ -99,7 +100,7 @@ export function LoginForm({ nextPath }: LoginFormProps) {
               <Label htmlFor="login-password">Senha</Label>
               <Link
                 href="/recuperar-senha"
-                className="text-xs text-muted-foreground underline-offset-4 hover:underline"
+                className="rounded-sm text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
               >
                 Esqueceu sua senha?
               </Link>
@@ -113,21 +114,22 @@ export function LoginForm({ nextPath }: LoginFormProps) {
               {...register("password")}
             />
             {errors.password ? (
-              <p id="login-password-error" className="text-sm text-destructive">
+              <p id="login-password-error" role="alert" className="text-sm text-destructive">
                 {errors.password.message}
               </p>
             ) : null}
           </div>
         </CardContent>
-        <CardFooter className="mt-6 flex flex-col gap-3">
-          <Button type="submit" className="w-full" disabled={isSubmitting}>
+        <CardFooter className="mt-6 flex flex-col gap-4">
+          <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
+            <LogIn className="size-4" aria-hidden="true" />
             {isSubmitting ? "Entrando..." : "Entrar"}
           </Button>
-          <p className="text-center text-xs text-muted-foreground">
+          <p className="text-center text-sm text-muted-foreground">
             Ainda não tem conta?{" "}
             <Link
               href="/cadastro"
-              className="font-medium text-foreground underline-offset-4 hover:underline"
+              className="font-medium text-foreground underline-offset-4 hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
             >
               Criar conta
             </Link>
