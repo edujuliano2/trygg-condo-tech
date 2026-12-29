@@ -1,10 +1,10 @@
 # Plano Técnico — Incremento 2: Gestão Documental
 
 **Produto:** Síndico Assistente IA — Trygg Condo Tech
-**Versão do plano:** 1.0 **PROPOSTO — aguardando validação do Product Owner**
+**Versão do plano:** 1.0 (aprovada)
 **Data:** 29/12/2026
 **Autoria:** Engineer
-**Status:** 🟡 **PROPOSTO** — planejamento técnico para validação do PO; **implementação não iniciada** (nenhum código, migration, bucket, policy ou alteração de produção foi criado nesta tarefa).
+**Status:** ✅ **APROVADO** pelo Product Owner em 29/12/2026 — planejamento técnico validado, ADRs 010/011 aprovadas, V2-01 a V2-12 aprovados conforme recomendação do Engineer e implementação do Incremento 2 (E1–E4) + publicação em produção via Vercel autorizadas (registro em `workspace/approvals/APROVACAO_PLANO_TECNICO_INCREMENTO_2_v1.0.md`).
 
 ### Fontes consultadas
 

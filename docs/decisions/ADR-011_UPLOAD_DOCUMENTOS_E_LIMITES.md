@@ -1,6 +1,6 @@
 # ADR-011 — Upload de documentos e limites (upload direto com URL assinada, validação D-13 e quotas D-08)
 
-**Status:** 🟡 **PROPOSTO — aguardando validação do Product Owner**
+**Status:** ✅ **APROVADO** pelo Product Owner em 29/12/2026 — ver `workspace/approvals/APROVACAO_PLANO_TECNICO_INCREMENTO_2_v1.0.md`
 **Data:** 29/12/2026
 **Incremento:** 2 — Gestão Documental
 **Decisores:** Engineer (proposta); validação: Product Owner

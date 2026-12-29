@@ -1,6 +1,6 @@
 # ADR-010 — Armazenamento e gestão documental (Supabase Storage privado, bucket, policies e URLs assinadas)
 
-**Status:** 🟡 **PROPOSTO — aguardando validação do Product Owner**
+**Status:** ✅ **APROVADO** pelo Product Owner em 29/12/2026 — ver `workspace/approvals/APROVACAO_PLANO_TECNICO_INCREMENTO_2_v1.0.md`
 **Data:** 29/12/2026
 **Incremento:** 2 — Gestão Documental
 **Decisores:** Engineer (proposta); validação: Product Owner

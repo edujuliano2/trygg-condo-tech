@@ -22,6 +22,8 @@
 | PL-09 | **Política de retenção/exclusão LGPD** de `audit_logs`, contas não confirmadas e dados pessoais | V-07 / PRD §16.5 | Requer definição produto/jurídico; bloqueia apenas produção real com dados de titulares | Não (bloqueia go-live com dados reais) | PM/PO definem política antes de produção |
 | PL-10 | **SMTP de produção** (domínio remetente definitivo/entrega) | V-06 | Mailgun já configurado para o ambiente atual; ajustes finais de produção quando houver domínio definitivo | Não | PO valida domínio/limites do Mailgun na homologação |
 | PL-11 | **Deploy de produção** no Vercel + variáveis de ambiente (concluído em 29/12/2026) | V-09/V-13 | — | — | **Concluído** — registrar apenas como histórico; manter monitoramento de redeploys |
+| PL-12 | **Antivírus/scan de malware** em uploads de documentos | Incremento 2 / D-13 | Explicitamente fora do escopo do Incremento 2 (validação de extensão/MIME/magic bytes apenas) | Não | Avaliar provedor/estratégia em incremento futuro |
+| PL-13 | **Limpeza periódica de objetos órfãos** no bucket de documentos (uploads abandonados/falha de remoção) | Incremento 2 / ADR-010/011 | Não bloqueia o incremento; objetos permanecem privados e sem referência | Não | Engineer propõe rotina/processo operacional em entrega futura |
 
 ## Itens futuros do roadmap (não são parking lot)
 As próximas fases do produto (gestão documental, assistente IA, gerador de comunicados, atas/tarefas, WhatsApp, white-label/piloto) seguem o roadmap do PRD §13 e entram pelo fluxo normal de requisitos/priorização — ver `docs/product/PRD_SINDICO_ASSISTENTE_IA.md`.
