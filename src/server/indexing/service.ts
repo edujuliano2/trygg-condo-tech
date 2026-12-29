@@ -190,91 +190,138 @@ async function deleteChunksBestEffort(
   }
 }
 
+interface EmbeddedChunk {
+  chunkIndex: number;
+  pageNumber: number | null;
+  content: string;
+  embedding: number[];
+}
+
+const EMBEDDING_BATCH_CONCURRENCY = 2;
+
+async function embedBatch(params: {
+  supabase: SupabaseBearerClient;
+  task: DocumentIndexingTask;
+  provider: AiProvider;
+  batch: DocumentChunk[];
+  now: () => number;
+}): Promise<EmbeddedChunk[]> {
+  const batchStartedAt = params.now();
+
+  try {
+    const result = await params.provider.embedTexts(params.batch.map((chunk) => chunk.content));
+
+    await logAiUsageCall({
+      supabase: params.supabase,
+      condominiumId: params.task.condominiumId,
+      providerName: params.provider.name,
+      kind: "embedding",
+      model: result.model,
+      status: "success",
+      inputTokens: result.usage?.inputTokens ?? null,
+      outputTokens: null,
+      durationMs: Math.max(0, params.now() - batchStartedAt),
+    });
+
+    if (result.embeddings.length !== params.batch.length) {
+      throw new IndexingError("embedding_failed");
+    }
+
+    return params.batch.map((chunk, index) => {
+      const vector = result.embeddings[index];
+
+      if (!Array.isArray(vector) || vector.length === 0) {
+        throw new IndexingError("embedding_failed");
+      }
+
+      return {
+        chunkIndex: chunk.chunkIndex,
+        pageNumber: chunk.pageNumber,
+        content: chunk.content,
+        embedding: vector,
+      };
+    });
+  } catch (error) {
+    if (error instanceof IndexingError) {
+      throw error;
+    }
+
+    const mapped = mapProviderError(error);
+
+    await logAiUsageCall({
+      supabase: params.supabase,
+      condominiumId: params.task.condominiumId,
+      providerName: params.provider.name,
+      kind: "embedding",
+      model: null,
+      status: mapped.status,
+      errorCode: mapped.usageErrorCode,
+      durationMs: Math.max(0, params.now() - batchStartedAt),
+    });
+
+    throw new IndexingError(mapped.code);
+  }
+}
+
+/**
+ * Gera embeddings em lotes com concorrência limitada (2 lotes simultâneos),
+ * preservando a ordem dos chunks e registrando consumo por lote.
+ */
 async function embedChunks(params: {
   supabase: SupabaseBearerClient;
   task: DocumentIndexingTask;
   provider: AiProvider;
   chunks: DocumentChunk[];
   now: () => number;
-}): Promise<
-  Array<{ chunkIndex: number; pageNumber: number | null; content: string; embedding: number[] }>
-> {
-  const embedded: Array<{
-    chunkIndex: number;
-    pageNumber: number | null;
-    content: string;
-    embedding: number[];
-  }> = [];
+}): Promise<EmbeddedChunk[]> {
+  const batches: DocumentChunk[][] = [];
 
   for (let start = 0; start < params.chunks.length; start += AI_EMBEDDING_BATCH_SIZE) {
-    const batch = params.chunks.slice(start, start + AI_EMBEDDING_BATCH_SIZE);
-    const batchStartedAt = params.now();
+    batches.push(params.chunks.slice(start, start + AI_EMBEDDING_BATCH_SIZE));
+  }
 
-    try {
-      const result = await params.provider.embedTexts(batch.map((chunk) => chunk.content));
+  if (batches.length === 0) {
+    return [];
+  }
 
-      await logAiUsageCall({
-        supabase: params.supabase,
-        condominiumId: params.task.condominiumId,
-        providerName: params.provider.name,
-        kind: "embedding",
-        model: result.model,
-        status: "success",
-        inputTokens: result.usage?.inputTokens ?? null,
-        outputTokens: null,
-        durationMs: Math.max(0, params.now() - batchStartedAt),
-      });
+  const results: EmbeddedChunk[][] = new Array(batches.length);
+  let nextBatchIndex = 0;
 
-      if (result.embeddings.length !== batch.length) {
-        throw new IndexingError("embedding_failed");
+  async function worker(): Promise<void> {
+    for (;;) {
+      const currentIndex = nextBatchIndex;
+      nextBatchIndex += 1;
+
+      if (currentIndex >= batches.length) {
+        return;
       }
 
-      batch.forEach((chunk, index) => {
-        const vector = result.embeddings[index];
-        if (!Array.isArray(vector) || vector.length === 0) {
-          throw new IndexingError("embedding_failed");
-        }
-        embedded.push({
-          chunkIndex: chunk.chunkIndex,
-          pageNumber: chunk.pageNumber,
-          content: chunk.content,
-          embedding: vector,
-        });
-      });
-    } catch (error) {
-      if (error instanceof IndexingError) {
-        throw error;
+      const batch = batches[currentIndex];
+
+      if (!batch) {
+        return;
       }
 
-      const mapped = mapProviderError(error);
-
-      await logAiUsageCall({
+      results[currentIndex] = await embedBatch({
         supabase: params.supabase,
-        condominiumId: params.task.condominiumId,
-        providerName: params.provider.name,
-        kind: "embedding",
-        model: null,
-        status: mapped.status,
-        errorCode: mapped.usageErrorCode,
-        durationMs: Math.max(0, params.now() - batchStartedAt),
+        task: params.task,
+        provider: params.provider,
+        batch,
+        now: params.now,
       });
-
-      throw new IndexingError(mapped.code);
     }
   }
 
-  return embedded;
+  const workerCount = Math.min(EMBEDDING_BATCH_CONCURRENCY, batches.length);
+  await Promise.all(Array.from({ length: workerCount }, () => worker()));
+
+  return results.flat();
 }
 
 async function saveChunks(
   supabase: SupabaseBearerClient,
   task: DocumentIndexingTask,
-  chunks: Array<{
-    chunkIndex: number;
-    pageNumber: number | null;
-    content: string;
-    embedding: number[];
-  }>,
+  chunks: EmbeddedChunk[],
 ): Promise<void> {
   for (let start = 0; start < chunks.length; start += CHUNK_INSERT_BATCH_SIZE) {
     const batch = chunks.slice(start, start + CHUNK_INSERT_BATCH_SIZE);
@@ -306,11 +353,18 @@ export async function processDocumentIndexing(
   task: DocumentIndexingTask,
   dependencies: IndexingServiceDependencies = {},
 ): Promise<DocumentIndexingResult> {
-  const startedAt = Date.now();
   const now = dependencies.now ?? (() => Date.now());
+  const startedAt = now();
   const supabase = dependencies.supabase ?? createSupabaseBearerClient(task.accessToken);
   const configured = dependencies.isAiConfigured ? dependencies.isAiConfigured() : isAiConfigured();
   let claimed = false;
+
+  logger.info("document.indexing_started", {
+    action: "index_document",
+    condominiumId: task.condominiumId,
+    documentId: task.documentId,
+    userId: task.userId,
+  });
 
   try {
     const claimResult = await supabase.rpc("claim_document_for_indexing", {
@@ -325,6 +379,13 @@ export async function processDocumentIndexing(
     const document = parseClaimedDocument(claimResult.data);
 
     if (!document) {
+      logger.info("document.indexing_skipped", {
+        action: "index_document",
+        condominiumId: task.condominiumId,
+        documentId: task.documentId,
+        userId: task.userId,
+        errorCode: "CLAIM_NOT_AVAILABLE",
+      });
       return { status: "skipped" };
     }
 
@@ -336,6 +397,7 @@ export async function processDocumentIndexing(
 
     const provider = dependencies.provider ?? getAiProvider();
 
+    const downloadStartedAt = now();
     const { data: blob, error: downloadError } = await supabase.storage
       .from(DOCUMENT_BUCKET)
       .download(document.storagePath);
@@ -345,13 +407,31 @@ export async function processDocumentIndexing(
     }
 
     const buffer = Buffer.from(await blob.arrayBuffer());
+    const downloadMs = Math.max(0, now() - downloadStartedAt);
+
+    const extractStartedAt = now();
     const extracted = await extractDocumentText({ buffer, mimeType: document.mimeType });
+    const extractMs = Math.max(0, now() - extractStartedAt);
+
+    const chunkStartedAt = now();
     const chunking = chunkDocumentPages(extracted.pages);
+    const chunkMs = Math.max(0, now() - chunkStartedAt);
 
     if (chunking.chunks.length === 0 || chunking.totalChars < INDEXING_MIN_TEXT_CHARS) {
       throw new IndexingError("no_extractable_text");
     }
 
+    const embedStartedAt = now();
+    const embedded = await embedChunks({
+      supabase,
+      task,
+      provider,
+      chunks: chunking.chunks,
+      now,
+    });
+    const embedMs = Math.max(0, now() - embedStartedAt);
+
+    const saveStartedAt = now();
     const deleteResult = await supabase.rpc("delete_document_chunks", {
       p_condominium_id: task.condominiumId,
       p_document_id: task.documentId,
@@ -361,20 +441,19 @@ export async function processDocumentIndexing(
       throw new IndexingError("unknown");
     }
 
-    const embedded = await embedChunks({
-      supabase,
-      task,
-      provider,
-      chunks: chunking.chunks,
-      now,
-    });
-
     await saveChunks(supabase, task, embedded);
     await finishDocument(supabase, task, "indexed", null);
+    const saveMs = Math.max(0, now() - saveStartedAt);
 
     logger.info("document.indexing_completed", {
       action: "index_document",
       durationMs: Math.max(0, now() - startedAt),
+      downloadMs,
+      extractMs,
+      chunkMs,
+      embedMs,
+      saveMs,
+      chunkCount: embedded.length,
       condominiumId: task.condominiumId,
       documentId: task.documentId,
       userId: task.userId,
@@ -423,6 +502,13 @@ export async function processDocumentIndexing(
  * Não lança erros para o chamador.
  */
 export function scheduleDocumentIndexing(task: DocumentIndexingTask): void {
+  logger.info("document.indexing_scheduled", {
+    action: "index_document",
+    condominiumId: task.condominiumId,
+    documentId: task.documentId,
+    userId: task.userId,
+  });
+
   after(async () => {
     try {
       await processDocumentIndexing(task);

@@ -573,3 +573,13 @@ Cada entrega em branch curta (`feat/...`) a partir de `main`, commits, push, PR 
 - `docs/decisions/ADR-014_ASSISTENTE_CONVERSACIONAL_CONVERSAS_PRIVACIDADE.md` (**PROPOSTO**).
 
 **Não realizado nesta tarefa:** nenhum código de aplicação criado/alterado; nenhuma migration, extensão, tabela, RLS, DDL/DML ou alteração de banco/produção; nenhuma dependência instalada; nenhum segredo solicitado/lido/impresso; nenhum merge/deploy. Apenas consultas read-only via MCP `supabase-condo` (`get_project_url`, `execute_sql`), verificação de disponibilidade das libs no registro npm e consulta à tabela de preços oficial da OpenAI.
+
+---
+
+## 17. Ajustes pós-homologação (29/12/2026) — UX da indexação e consistência de id
+
+Após teste do PO em produção, foram corrigidos dois pontos dentro do escopo aprovado (relatório: `workspace/reports/RELATORIO_AJUSTE_UX_INDEXACAO_INCREMENTO_3.md`):
+
+1. **Consistência de id do documento no upload:** o `documentId` gerado na preparação (usado no caminho do Storage, no retorno ao cliente e no agendamento da indexação) não era enviado no INSERT de `condominium_documents`; o banco gerava outro UUID. Isso causava redirect para `/documentos/<id-inexistente>` (auditoria `security.access_denied` `view_document`) e fazia a indexação automática (`claim_document_for_indexing` com id inexistente) retornar `skipped` silenciosamente — a indexação só ocorria quando o usuário clicava em “Indexar documento” no documento real (o pipeline real levava ~5,1 s). **Correção:** migration `grant_document_id_insert` (`grant insert (id)` para `authenticated`, mantendo RLS e sem UPDATE de id), `createDocumentRecord` recebe/insere `id` e `confirmDocumentUploadAction` usa o id persistido retornado pelo banco para retorno e agendamento.
+2. **UX e observabilidade da indexação:** página do assistente agora distingue `pending`/`indexing` (estado “Documentos em indexação — você poderá perguntar em instantes” com auto-refresh acessível e liberação automática do chat), `failed` (link para retry), apenas `not_indexed` (explica que só PDF/DOCX/TXT são indexáveis) e nenhum documento (orientação de envio com indexação automática); painel/lista de documentos reforçam “indexação automática em andamento” com auto-refresh e link “Ir para o Assistente” quando `indexed`; substituição informa que a reindexação automática foi iniciada.
+3. **Instrumentação/otimização:** logs `document.indexing_scheduled`, `document.indexing_started`, `document.indexing_skipped`, `document.indexing_completed` com tempos por etapa (`downloadMs`, `extractMs`, `chunkMs`, `embedMs`, `saveMs`, `chunkCount`); embeddings em lotes com concorrência limitada a 2; limpeza de chunks antigos após os embeddings (antes da gravação).

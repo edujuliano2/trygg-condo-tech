@@ -56,6 +56,15 @@ export interface AiUsageSummary {
   orgLimitMonth: number;
 }
 
+export interface CondominiumIndexingSummary {
+  indexed: number;
+  pending: number;
+  indexing: number;
+  failed: number;
+  notIndexed: number;
+  total: number;
+}
+
 export interface ActionErrorState {
   ok: false;
   message?: string;

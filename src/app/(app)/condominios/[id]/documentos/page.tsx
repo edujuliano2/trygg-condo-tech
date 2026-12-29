@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 
+import { DocumentIndexingAutoRefresh } from "@/components/documents/document-indexing-auto-refresh";
 import { IndexingStatusBadge } from "@/components/documents/indexing-status-badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -165,6 +166,16 @@ export default async function DocumentsPage({ params, searchParams }: DocumentsP
           <Link href={`/condominios/${condominiumId}/documentos/novo`}>Enviar documento</Link>
         </Button>
       </div>
+
+      {documents.some(
+        (document) =>
+          document.indexing_status === "pending" || document.indexing_status === "indexing",
+      ) ? (
+        <DocumentIndexingAutoRefresh
+          active
+          message="Indexação automática em andamento — o status será atualizado automaticamente."
+        />
+      ) : null}
 
       {documents.length === 0 ? (
         <Card className="max-w-2xl">

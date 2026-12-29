@@ -205,6 +205,7 @@ export async function getOrganizationStorageUsage(
 }
 
 export interface CreateDocumentRecordInput {
+  id: string;
   condominiumId: string;
   title: string;
   description: string | null;
@@ -221,6 +222,7 @@ export async function createDocumentRecord(
   const { data, error } = await supabase
     .from("condominium_documents")
     .insert({
+      id: input.id,
       condominium_id: input.condominiumId,
       title: input.title,
       description: input.description,

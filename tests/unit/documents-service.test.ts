@@ -192,6 +192,7 @@ describe("createDocumentRecord", () => {
     const client = { from } as never;
 
     const result = await createDocumentRecord(client, {
+      id: DOC,
       condominiumId: CONDO,
       title: "Contrato",
       description: null,
@@ -203,6 +204,7 @@ describe("createDocumentRecord", () => {
 
     expect(result.id).toBe(DOC);
     expect(insert).toHaveBeenCalledWith({
+      id: DOC,
       condominium_id: CONDO,
       title: "Contrato",
       description: null,
@@ -225,6 +227,7 @@ describe("createDocumentRecord", () => {
 
     await expect(
       createDocumentRecord({ from } as never, {
+        id: DOC,
         condominiumId: CONDO,
         title: "Contrato",
         description: null,

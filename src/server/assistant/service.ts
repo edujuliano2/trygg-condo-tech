@@ -9,6 +9,7 @@ import {
   type AiConfig,
 } from "@/lib/ai/config";
 import { AppError, mapDatabaseError } from "@/lib/errors";
+import { normalizeIndexingStatus } from "@/lib/indexing/status";
 import { describeError, logger } from "@/lib/logger";
 import type { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getAiProvider, isAiConfigured } from "@/server/ai/provider";
@@ -27,6 +28,7 @@ import type {
   AiUsageSummary,
   AssistantCitation,
   AssistantMessageView,
+  CondominiumIndexingSummary,
   ConversationRow,
   MessageRow,
   RetrievedChunk,
@@ -389,6 +391,54 @@ export async function hasIndexedDocumentsForCondominium(
   }
 
   return typeof count === "number" && count > 0;
+}
+
+/**
+ * Resumo dos estados de indexação do condomínio para orientar a tela do
+ * assistente (em indexação, falha, somente não indexados ou sem documentos).
+ */
+export async function getCondominiumIndexingSummary(
+  supabase: ServerSupabaseClient,
+  condominiumId: string,
+): Promise<CondominiumIndexingSummary> {
+  const { data, error } = await supabase
+    .from("condominium_documents")
+    .select("indexing_status")
+    .eq("condominium_id", condominiumId);
+
+  if (error) {
+    throw mapAssistantError(error, "assistant.indexing_summary_query_failed");
+  }
+
+  const summary: CondominiumIndexingSummary = {
+    indexed: 0,
+    pending: 0,
+    indexing: 0,
+    failed: 0,
+    notIndexed: 0,
+    total: 0,
+  };
+  const rows = (data ?? []) as unknown as Array<{ indexing_status?: unknown }>;
+
+  for (const row of rows) {
+    const status = normalizeIndexingStatus(row.indexing_status);
+
+    if (status === "indexed") {
+      summary.indexed += 1;
+    } else if (status === "pending") {
+      summary.pending += 1;
+    } else if (status === "indexing") {
+      summary.indexing += 1;
+    } else if (status === "failed") {
+      summary.failed += 1;
+    } else {
+      summary.notIndexed += 1;
+    }
+
+    summary.total += 1;
+  }
+
+  return summary;
 }
 
 export async function getAiUsageSummary(

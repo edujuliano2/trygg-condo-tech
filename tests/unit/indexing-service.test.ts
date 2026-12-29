@@ -258,8 +258,38 @@ describe("processDocumentIndexing", () => {
       p_status: "failed",
       p_error_code: "provider_unavailable",
     });
-    expect(callsFor(fake.calls, "delete_document_chunks").length).toBeGreaterThanOrEqual(2);
+    expect(callsFor(fake.calls, "delete_document_chunks")).toHaveLength(1);
     expect(callsFor(fake.calls, "insert_document_chunks")).toHaveLength(0);
+  });
+
+  it("processa múltiplos lotes de embedding com concorrência limitada preservando todos os chunks", async () => {
+    const largeContent = "Contrato de portaria e regras de convivência do condomínio. ".repeat(
+      1200,
+    );
+    const fake = makeSupabase({ content: largeContent });
+    const provider = makeProvider();
+
+    const result = await processDocumentIndexing(TASK, {
+      supabase: fake.client,
+      provider,
+      isAiConfigured: () => true,
+    });
+
+    expect(result.status).toBe("indexed");
+    const embedCalls = (provider.embedTexts as ReturnType<typeof vi.fn>).mock.calls.length;
+    expect(embedCalls).toBeGreaterThanOrEqual(2);
+    expect(result.chunkCount).toBeGreaterThan(64);
+
+    const insertCalls = callsFor(fake.calls, "insert_document_chunks");
+    const insertedTotal = insertCalls.reduce(
+      (total, call) => total + (call.args.p_chunks as unknown[]).length,
+      0,
+    );
+    expect(insertedTotal).toBe(result.chunkCount);
+    insertCalls.forEach((call) => {
+      expect((call.args.p_chunks as unknown[]).length).toBeLessThanOrEqual(32);
+    });
+    expect(callsFor(fake.calls, "log_ai_usage_call").length).toBe(embedCalls);
   });
 
   it("marca failed unknown quando a gravação de chunks falha", async () => {

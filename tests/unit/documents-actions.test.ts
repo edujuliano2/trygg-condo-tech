@@ -269,6 +269,7 @@ describe("confirmDocumentUploadAction", () => {
       sizeBytes: 1024,
     });
     expect(createDocumentRecordMock).toHaveBeenCalledWith(expect.anything(), {
+      id: DOC,
       condominiumId: CONDO,
       title: "Contrato",
       description: null,

@@ -18,6 +18,7 @@ import { AppError } from "@/lib/errors";
 import type { AssistantSupabaseClient } from "@/server/assistant/service";
 import {
   askAssistantQuestion,
+  getCondominiumIndexingSummary,
   parseStoredCitations,
   toMessageView,
 } from "@/server/assistant/service";
@@ -557,6 +558,48 @@ describe("askAssistantQuestion", () => {
     expect(error).toBeInstanceOf(AppError);
     expect((error as AppError).code).toBe("SERVICE_UNAVAILABLE");
     expect((error as AppError).userMessage).toMatch(/não foi possível salvar a conversa/i);
+  });
+});
+
+describe("getCondominiumIndexingSummary", () => {
+  it("conta documentos por estado de indexação do condomínio", async () => {
+    const rows = [
+      { indexing_status: "indexed" },
+      { indexing_status: "indexed" },
+      { indexing_status: "pending" },
+      { indexing_status: "indexing" },
+      { indexing_status: "failed" },
+      { indexing_status: "not_indexed" },
+      { indexing_status: "desconhecido" },
+    ];
+    const eq = vi.fn(async () => ({ data: rows, error: null }));
+    const select = vi.fn(() => ({ eq }));
+    const from = vi.fn(() => ({ select }));
+    const client = { from } as unknown as AssistantSupabaseClient;
+
+    const summary = await getCondominiumIndexingSummary(client, CONDO);
+
+    expect(from).toHaveBeenCalledWith("condominium_documents");
+    expect(select).toHaveBeenCalledWith("indexing_status");
+    expect(eq).toHaveBeenCalledWith("condominium_id", CONDO);
+    expect(summary).toEqual({
+      indexed: 2,
+      pending: 1,
+      indexing: 1,
+      failed: 1,
+      notIndexed: 2,
+      total: 7,
+    });
+  });
+
+  it("mapeia erro de consulta para SERVICE_UNAVAILABLE", async () => {
+    const eq = vi.fn(async () => ({ data: null, error: { message: "db down" } }));
+    const select = vi.fn(() => ({ eq }));
+    const from = vi.fn(() => ({ select }));
+
+    await expect(
+      getCondominiumIndexingSummary({ from } as unknown as AssistantSupabaseClient, CONDO),
+    ).rejects.toMatchObject({ code: "SERVICE_UNAVAILABLE" });
   });
 });
 
