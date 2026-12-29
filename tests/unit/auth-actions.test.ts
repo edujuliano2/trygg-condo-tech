@@ -51,12 +51,10 @@ interface SupabaseMockOptions {
 }
 
 function setupSupabase(options: SupabaseMockOptions = {}) {
-  const membershipMaybeSingle = vi
-    .fn()
-    .mockResolvedValue({
-      data: options.membershipRow ?? { organization_id: "org-1" },
-      error: null,
-    });
+  const membershipMaybeSingle = vi.fn().mockResolvedValue({
+    data: options.membershipRow ?? { organization_id: "org-1" },
+    error: null,
+  });
   const membershipLimit = vi.fn(() => ({ maybeSingle: membershipMaybeSingle }));
   const membershipOrder = vi.fn(() => ({ limit: membershipLimit }));
   const membershipEq = vi.fn(() => ({ order: membershipOrder }));
