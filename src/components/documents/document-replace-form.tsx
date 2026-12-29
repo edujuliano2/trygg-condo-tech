@@ -204,7 +204,9 @@ export function DocumentReplaceForm({
 
       setFile(null);
       setFileMeta(null);
-      setSuccessMessage(confirmed.message ?? "Documento substituído com sucesso.");
+      setSuccessMessage(
+        `${confirmed.message ?? "Documento substituído com sucesso."} A indexação automática do novo arquivo foi iniciada.`,
+      );
       const input = document.getElementById("replace-file") as HTMLInputElement | null;
       if (input) {
         input.value = "";

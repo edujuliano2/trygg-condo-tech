@@ -22,6 +22,12 @@ export interface LogFields {
   documentId?: string;
   conversationId?: string;
   durationMs?: number;
+  downloadMs?: number;
+  extractMs?: number;
+  chunkMs?: number;
+  embedMs?: number;
+  saveMs?: number;
+  chunkCount?: number;
   errorCode?: string;
   errorName?: string;
   errorMessage?: string;
@@ -43,6 +49,12 @@ const ALLOWED_FIELDS: ReadonlyArray<keyof LogFields> = [
   "documentId",
   "conversationId",
   "durationMs",
+  "downloadMs",
+  "extractMs",
+  "chunkMs",
+  "embedMs",
+  "saveMs",
+  "chunkCount",
   "errorCode",
   "errorName",
   "errorMessage",

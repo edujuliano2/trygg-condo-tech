@@ -8,13 +8,17 @@ const MAX_REFRESHES = 12;
 
 interface DocumentIndexingAutoRefreshProps {
   active: boolean;
+  message?: string;
 }
 
 /**
  * Atualiza o Server Component periodicamente enquanto o documento está
  * pendente/indexando (limite de ~60 s para evitar polling indefinido).
  */
-export function DocumentIndexingAutoRefresh({ active }: DocumentIndexingAutoRefreshProps) {
+export function DocumentIndexingAutoRefresh({
+  active,
+  message = "Atualizando o status automaticamente…",
+}: DocumentIndexingAutoRefreshProps) {
   const router = useRouter();
   const refreshCountRef = useRef(0);
 
@@ -43,7 +47,7 @@ export function DocumentIndexingAutoRefresh({ active }: DocumentIndexingAutoRefr
 
   return (
     <p role="status" aria-live="polite" className="text-xs text-muted-foreground">
-      Atualizando o status automaticamente…
+      {message}
     </p>
   );
 }

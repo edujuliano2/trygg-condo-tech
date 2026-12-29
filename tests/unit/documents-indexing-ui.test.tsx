@@ -87,6 +87,10 @@ describe("DocumentIndexingPanel", () => {
 
     expect(screen.getByText("Indexado")).toBeInTheDocument();
     expect(screen.getByText(/disponível para perguntas/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Ir para o Assistente" })).toHaveAttribute(
+      "href",
+      `/condominios/${CONDO}/assistente`,
+    );
     expect(screen.queryByRole("button", { name: /Tentar novamente|Indexar documento/ })).toBeNull();
   });
 
@@ -94,6 +98,7 @@ describe("DocumentIndexingPanel", () => {
     render(<DocumentIndexingPanel {...baseProps} indexingStatus="pending" indexingError={null} />);
 
     expect(screen.getByText("Pendente")).toBeInTheDocument();
+    expect(screen.getAllByText(/indexação automática em andamento/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/Atualizando o status automaticamente/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Indexar documento" })).toBeInTheDocument();
   });

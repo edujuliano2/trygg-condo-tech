@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { AssistantAvailability } from "@/components/assistant/assistant-availability";
 import { AssistantChat } from "@/components/assistant/assistant-chat";
 import { ConversationList } from "@/components/assistant/conversation-list";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -22,8 +23,8 @@ import { writeAuditLog } from "@/server/audit/audit-logger";
 import { getAuthContext } from "@/server/auth/get-auth-context";
 import {
   getAiUsageSummary,
+  getCondominiumIndexingSummary,
   getConversationForUser,
-  hasIndexedDocumentsForCondominium,
   listConversationsForUser,
   listMessagesForConversation,
   toMessageView,
@@ -31,6 +32,7 @@ import {
 import type {
   AiUsageSummary,
   AssistantMessageView,
+  CondominiumIndexingSummary,
   ConversationRow,
 } from "@/server/assistant/types";
 import { getCondominiumForOrganization } from "@/server/documents/service";
@@ -70,7 +72,14 @@ export default async function AssistantPage({ params, searchParams }: AssistantP
   let conversations: ConversationRow[] = [];
   let selectedConversationId: string | null = null;
   let messages: AssistantMessageView[] = [];
-  let hasIndexedDocuments = false;
+  let indexingSummary: CondominiumIndexingSummary = {
+    indexed: 0,
+    pending: 0,
+    indexing: 0,
+    failed: 0,
+    notIndexed: 0,
+    total: 0,
+  };
   let usage: AiUsageSummary | null = null;
   let conversationMissing = false;
 
@@ -101,7 +110,7 @@ export default async function AssistantPage({ params, searchParams }: AssistantP
 
       if (!conversationMissing) {
         conversations = await listConversationsForUser(supabase, condominiumId);
-        hasIndexedDocuments = await hasIndexedDocumentsForCondominium(supabase, condominiumId);
+        indexingSummary = await getCondominiumIndexingSummary(supabase, condominiumId);
         const aiConfig = getAiConfig();
         usage = await getAiUsageSummary(supabase, condominiumId, {
           userLimitHour: aiConfig.userHourlyLimit,
@@ -241,7 +250,7 @@ export default async function AssistantPage({ params, searchParams }: AssistantP
             selectedConversationId={selectedConversationId}
           />
 
-          {hasIndexedDocuments ? (
+          {indexingSummary.indexed > 0 ? (
             <AssistantChat
               key={selectedConversationId ?? "new"}
               condominiumId={condominiumId}
@@ -250,28 +259,7 @@ export default async function AssistantPage({ params, searchParams }: AssistantP
               usage={usage}
             />
           ) : (
-            <Card>
-              <CardHeader>
-                <CardTitle>É necessário ter documentos indexados</CardTitle>
-                <CardDescription>
-                  Para fazer perguntas, envie documentos em PDF, DOCX ou TXT e aguarde a conclusão
-                  da indexação.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="text-sm text-muted-foreground">
-                <p>
-                  Formatos como XLSX, PPTX, PNG e JPG continuam armazenados para download, mas não
-                  são consultados pelo assistente.
-                </p>
-              </CardContent>
-              <CardFooter className="mt-6">
-                <Button asChild>
-                  <Link href={`/condominios/${condominiumId}/documentos/novo`}>
-                    Enviar documento
-                  </Link>
-                </Button>
-              </CardFooter>
-            </Card>
+            <AssistantAvailability condominiumId={condominiumId} summary={indexingSummary} />
           )}
         </div>
       )}

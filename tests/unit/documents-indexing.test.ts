@@ -292,4 +292,41 @@ describe("agendamento da indexação após upload", () => {
       accessToken: "tok",
     });
   });
+
+  it("usa o id persistido retornado pelo banco no retorno e na indexação (regressão de redirect/auditoria)", async () => {
+    setupAuth();
+    getCondominiumForOrganizationMock.mockResolvedValue({ id: CONDO, name: "Bloco A" });
+    getOrganizationStorageUsageMock.mockResolvedValue(0);
+    const persistedId = "ffffffff-ffff-4fff-8fff-ffffffffffff";
+    createDocumentRecordMock.mockResolvedValue({ ...baseDoc, id: persistedId });
+
+    const result = await confirmDocumentUploadAction(
+      makeFormData({
+        condominiumId: CONDO,
+        documentId: DOC,
+        storagePath: PATH,
+        title: "Contrato",
+        description: "",
+        originalFilename: "contrato.pdf",
+        mimeType: "application/pdf",
+        sizeBytes: "1024",
+      }),
+    );
+
+    expect(result).toEqual({
+      ok: true,
+      documentId: persistedId,
+      message: "Documento enviado com sucesso.",
+    });
+    expect(createDocumentRecordMock).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ id: DOC }),
+    );
+    expect(scheduleDocumentIndexingMock).toHaveBeenCalledWith({
+      condominiumId: CONDO,
+      documentId: persistedId,
+      userId: "user-1",
+      accessToken: "tok",
+    });
+  });
 });

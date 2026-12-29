@@ -314,6 +314,7 @@ export async function confirmDocumentUploadAction(
   }
 
   let inserted = false;
+  let persistedDocumentId = documentId;
 
   try {
     const condominium = await getCondominiumForOrganization(
@@ -347,7 +348,8 @@ export async function confirmDocumentUploadAction(
       sizeBytes: parsed.data.sizeBytes,
     });
 
-    await createDocumentRecord(auth.supabase, {
+    const createdDocument = await createDocumentRecord(auth.supabase, {
+      id: documentId,
       condominiumId,
       title: resolveDocumentTitle(parsed.data.title, parsed.data.originalFilename),
       description: normalizeDocumentDescription(parsed.data.description),
@@ -358,6 +360,7 @@ export async function confirmDocumentUploadAction(
     });
 
     inserted = true;
+    persistedDocumentId = createdDocument.id;
   } catch (error) {
     const appError = toAppError(error);
 
@@ -387,7 +390,7 @@ export async function confirmDocumentUploadAction(
   await scheduleIndexingForDocument({
     supabase: auth.supabase,
     condominiumId,
-    documentId,
+    documentId: persistedDocumentId,
     mimeType: allowedType.mimeType,
     userId: auth.context.user.id,
     organizationId,
@@ -397,7 +400,7 @@ export async function confirmDocumentUploadAction(
 
   return {
     ok: true,
-    documentId,
+    documentId: persistedDocumentId,
     message: "Documento enviado com sucesso.",
   };
 }

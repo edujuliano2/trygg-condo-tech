@@ -1,6 +1,9 @@
+import Link from "next/link";
+
 import { DocumentIndexingAutoRefresh } from "@/components/documents/document-indexing-auto-refresh";
 import { DocumentRetryIndexingButton } from "@/components/documents/document-retry-indexing-button";
 import { IndexingStatusBadge } from "@/components/documents/indexing-status-badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   getIndexingErrorMessage,
@@ -75,16 +78,23 @@ export function DocumentIndexingPanel({
         ) : null}
 
         {indexable && status === "indexed" ? (
-          <p className="text-muted-foreground">
-            Conteúdo indexado e disponível para perguntas no assistente deste condomínio.
-            {indexedAtLabel ? ` Concluído em ${indexedAtLabel}.` : ""}
-          </p>
+          <div className="flex flex-col gap-2">
+            <p className="text-muted-foreground">
+              Conteúdo indexado e disponível para perguntas no Assistente deste condomínio.
+              {indexedAtLabel ? ` Concluído em ${indexedAtLabel}.` : ""}
+            </p>
+            <div>
+              <Button asChild size="sm">
+                <Link href={`/condominios/${condominiumId}/assistente`}>Ir para o Assistente</Link>
+              </Button>
+            </div>
+          </div>
         ) : null}
 
         {indexable && status === "pending" ? (
           <p className="text-muted-foreground">
-            Aguardando início da indexação. O conteúdo ficará disponível para perguntas após a
-            conclusão.
+            Documento enviado — indexação automática em andamento. Você poderá fazer perguntas no
+            Assistente assim que a indexação terminar.
           </p>
         ) : null}
 
@@ -92,7 +102,7 @@ export function DocumentIndexingPanel({
           <p className="text-muted-foreground">
             {stale
               ? "A indexação parece não ter sido concluída. Você pode tentar novamente."
-              : "Indexação em andamento. O conteúdo ficará disponível para perguntas ao concluir."}
+              : "Indexação automática em andamento. Você poderá fazer perguntas no Assistente assim que a indexação terminar."}
           </p>
         ) : null}
 
@@ -108,7 +118,10 @@ export function DocumentIndexingPanel({
           </p>
         ) : null}
 
-        <DocumentIndexingAutoRefresh active={inProgress} />
+        <DocumentIndexingAutoRefresh
+          active={inProgress}
+          message="Indexação automática em andamento. Atualizando o status automaticamente…"
+        />
 
         {showRetry ? (
           <DocumentRetryIndexingButton
