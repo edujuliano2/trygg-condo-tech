@@ -2,9 +2,9 @@
 
 Plataforma SaaS multi-tenant para síndicos profissionais administrarem múltiplos condomínios em um único ambiente, com isolamento rigoroso de dados entre organizações.
 
-## Incremento atual — Incremento 1: Fundação
+## Incremento atual — Incrementos 1 (Fundação) e 2 (Gestão Documental)
 
-Escopo aprovado (ver `docs/product/REQUISITOS_INCREMENTO_1_FUNDACAO.md`):
+Escopo aprovado do Incremento 1 (ver `docs/product/REQUISITOS_INCREMENTO_1_FUNDACAO.md`):
 
 - Cadastro de síndicos, login, logout e recuperação de senha (e-mail/senha via Supabase Auth).
 - Organização inicial criada automaticamente no cadastro, com o usuário vinculado como `owner`.
@@ -13,7 +13,22 @@ Escopo aprovado (ver `docs/product/REQUISITOS_INCREMENTO_1_FUNDACAO.md`):
 - Isolamento multi-tenant com Row Level Security (RLS) e validação de autorização no servidor.
 - Auditoria de eventos relevantes (`audit_logs`) e observabilidade (logs JSON e Sentry).
 
-Fora do escopo deste incremento: documentos/Storage, IA/RAG/pgvector, comunicados, atas, tarefas, WhatsApp/Evolution/n8n, white-label, portal do morador, financeiro e exclusão de condomínios.
+Escopo aprovado do Incremento 2 — Gestão Documental (ver `docs/product/REQUISITOS_INCREMENTO_2_GESTAO_DOCUMENTAL.md` e `docs/architecture/PLANO_TECNICO_INCREMENTO_2_GESTAO_DOCUMENTAL.md`):
+
+- Upload de documentos por condomínio (PDF, DOCX, XLSX, PPTX, TXT, PNG, JPG/JPEG; máx. 20 MB/arquivo; cota 5 GiB/organização) com validação de extensão, MIME e magic bytes.
+- Bucket privado `condominium-documents` no Supabase Storage; upload direto via URL assinada de upload; download somente por URL assinada de 60 s gerada no servidor após autorização.
+- Listagem paginada, detalhe, substituição do arquivo (sem histórico de versões) e exclusão definitiva (registro + arquivo) com confirmação.
+- Isolamento multi-tenant em banco (RLS em `condominium_documents`) e Storage (policies por caminho `org/condomínio/documento/uuid.ext`).
+- Auditoria: `document.uploaded`, `document.replaced`, `document.deleted` (triggers atômicos), `document.downloaded` e `security.access_denied` (aplicação via service_role), sem conteúdo/URL assinada.
+
+Fora do escopo: indexação/RAG/pgvector (Fase 3), antivírus/scan de malware, comunicados, atas, tarefas, WhatsApp/Evolution/n8n, white-label, portal do morador, financeiro e exclusão de condomínios.
+
+### Rotas de documentos
+
+- `/condominios/[id]/documentos` — lista paginada de documentos do condomínio.
+- `/condominios/[id]/documentos/novo` — envio de documento.
+- `/condominios/[id]/documentos/[documentId]` — detalhe, download, substituir e excluir.
+- `/condominios/[id]/documentos/[documentId]/substituir` — substituição do arquivo.
 
 ## Stack
 
@@ -23,6 +38,7 @@ Fora do escopo deste incremento: documentos/Storage, IA/RAG/pgvector, comunicado
 - Zod + React Hook Form
 - Vitest + React Testing Library + Playwright + pgTAP (execução de banco via MCP `supabase-condo`)
 - Sentry (`@sentry/nextjs`, opcional por DSN) + logs estruturados em JSON
+- Supabase Storage (bucket privado `condominium-documents`) com URLs assinadas de upload/download
 - Vercel (deploy somente com autorização do PO) e GitHub (PR + branch `main` protegida)
 - GitHub Actions (CI)
 
@@ -116,6 +132,15 @@ workspace/
 - Toda autorização é validada no servidor e reforçada por RLS (default deny). Nunca confie em identificadores de organização/tenant enviados pelo cliente.
 - Headers de segurança configurados em `next.config.ts` (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, HSTS em produção; `poweredByHeader: false`).
 - Sentry: integração opcional por DSN, inicializada apenas se configurada; `dataCollection` sem PII/segredos e scrubbing em `beforeSend`/`beforeSendTransaction`/`beforeBreadcrumb` (`src/lib/sentry-scrub.ts`); `tracesSampleRate` 0,1 em produção e 1,0 em desenvolvimento.
+
+## Gest?o documental (Incremento 2) ? decis?es principais
+
+- **Banco:** `public.condominium_documents` (RLS + grants por coluna; helpers `is_condominium_member` e `can_access_condominium_path`; trigger de cota 5 GiB; triggers de auditoria).
+- **Storage:** bucket privado `condominium-documents` (20 MB/arquivo, MIME D-08) e policies em `storage.objects` para `authenticated` por caminho `{organization_id}/{condominium_id}/{document_id}/{object_uuid}.{ext}`; sem policies para `anon`/buckets.
+- **Upload:** `prepare` (valida??o/quota/URL assinada) ? upload direto do navegador ao Storage ? `confirm` (valida??o de objeto/tamanho/MIME/magic bytes + INSERT; compensa??o remove objeto em falha).
+- **Download:** Server Action autenticada gera URL assinada de 60 s (nunca persistida/logada) e audita `document.downloaded`.
+- **Substitui??o/exclus?o:** novo arquivo em novo caminho ? UPDATE + remo??o best-effort do antigo; exclus?o com confirma??o ? DELETE ? remo??o best-effort do objeto.
+- **Testes:** unit?rios/componentes (Vitest/RTL) e verifica??es SQL via MCP `supabase-condo` (transa??es com rollback); E2E/Storage HTTP real dependem de ambiente com browsers/Inbucket/credenciais de teste (parking lot).
 
 ## Banco de dados e migrations
 
