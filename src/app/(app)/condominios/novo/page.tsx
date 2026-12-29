@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { CondominiumForm } from "@/components/condominiums/condominium-form";
+import { PageHeader } from "@/components/shared/page-header";
 import { getAuthContext } from "@/server/auth/get-auth-context";
 
 export const metadata: Metadata = {
@@ -18,15 +19,16 @@ export default async function NewCondominiumPage() {
       <div className="flex flex-col gap-1">
         <Link
           href="/condominios"
-          className="text-xs text-muted-foreground underline-offset-4 hover:underline"
+          className="w-fit text-xs text-muted-foreground underline-offset-4 hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
         >
           ← Voltar para condomínios
         </Link>
-        <h1 className="text-2xl font-semibold tracking-tight">Novo condomínio</h1>
-        <p className="text-sm text-muted-foreground">
-          Cadastre um condomínio vinculado à sua organização.
-        </p>
       </div>
+
+      <PageHeader
+        title="Novo condomínio"
+        description="Cadastre um condomínio vinculado à sua organização."
+      />
 
       <div className="max-w-2xl">
         <CondominiumForm mode="create" />

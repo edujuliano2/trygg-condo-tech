@@ -1,27 +1,21 @@
+import { Skeleton } from "@/components/ui/skeleton";
+
 export default function NewCondominiumLoading() {
   return (
     <div className="flex flex-col gap-6" aria-busy="true" aria-live="polite">
       <span className="sr-only">Carregando formulário...</span>
 
       <div className="flex flex-col gap-2">
-        <div className="h-3 w-32 animate-pulse rounded-md bg-muted" />
-        <div className="h-7 w-48 animate-pulse rounded-md bg-muted" />
-        <div className="h-4 w-72 max-w-full animate-pulse rounded-md bg-muted" />
+        <Skeleton className="h-3 w-32" />
+        <Skeleton className="h-8 w-52" />
+        <Skeleton className="h-4 w-80 max-w-full" />
       </div>
 
-      <div className="max-w-2xl animate-pulse rounded-xl border bg-card p-6">
-        <div className="flex flex-col gap-4">
-          <div className="h-5 w-40 rounded-md bg-muted" />
-          <div className="flex flex-col gap-2">
-            <div className="h-4 w-32 rounded-md bg-muted" />
-            <div className="h-9 w-full rounded-md bg-muted" />
-          </div>
-          <div className="flex flex-col gap-2">
-            <div className="h-4 w-40 rounded-md bg-muted" />
-            <div className="h-9 w-full rounded-md bg-muted" />
-          </div>
-          <div className="h-9 w-40 rounded-md bg-muted" />
-        </div>
+      <div className="flex max-w-2xl flex-col gap-4 rounded-lg border border-border bg-card p-6">
+        <Skeleton className="h-5 w-44" />
+        <Skeleton className="h-11 w-full" />
+        <Skeleton className="h-11 w-full" />
+        <Skeleton className="h-10 w-44" />
       </div>
     </div>
   );

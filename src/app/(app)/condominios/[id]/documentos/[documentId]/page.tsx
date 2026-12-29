@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Replace } from "lucide-react";
 
 import { DocumentDeleteButton } from "@/components/documents/document-delete-button";
 import { DocumentDownloadButton } from "@/components/documents/document-download-button";
 import { DocumentIndexingPanel } from "@/components/documents/document-indexing-panel";
+import { DataList } from "@/components/shared/list-row";
+import { PageHeader } from "@/components/shared/page-header";
+import { SectionCard } from "@/components/shared/section-card";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatFileSize, getDocumentTypeLabel } from "@/lib/documents/file-types";
+import { formatDateTimePtBr } from "@/lib/format";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { documentUuidSchema } from "@/lib/validation/document";
 import { writeAuditLog } from "@/server/audit/audit-logger";
@@ -23,14 +27,6 @@ export const dynamic = "force-dynamic";
 
 interface DocumentDetailsPageProps {
   params: Promise<{ id: string; documentId: string }>;
-}
-
-function formatDateTime(value: string): string {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return "—";
-  }
-  return date.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
 }
 
 export default async function DocumentDetailsPage({ params }: DocumentDetailsPageProps) {
@@ -75,100 +71,93 @@ export default async function DocumentDetailsPage({ params }: DocumentDetailsPag
 
   const { document, condominium } = result;
 
+  const details = [
+    { label: "Arquivo", value: <span className="break-words">{document.original_filename}</span> },
+    { label: "Tipo", value: getDocumentTypeLabel(document.mime_type) },
+    { label: "Tamanho", value: formatFileSize(document.size_bytes) },
+    { label: "Autor", value: document.uploaded_by_name },
+    { label: "Enviado em", value: formatDateTimePtBr(document.created_at) },
+    { label: "Última atualização", value: formatDateTimePtBr(document.updated_at) },
+    ...(document.description
+      ? [
+          {
+            label: "Descrição",
+            value: <span className="break-words whitespace-pre-line">{document.description}</span>,
+          },
+        ]
+      : []),
+  ];
+
   return (
     <main className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-3">
         <Link
           href={`/condominios/${condominiumId}/documentos`}
-          className="text-xs text-muted-foreground underline-offset-4 hover:underline"
+          className="w-fit text-xs text-muted-foreground underline-offset-4 hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
         >
           ← Voltar para documentos
         </Link>
-        <h1 className="text-2xl font-semibold tracking-tight break-words">{document.title}</h1>
-        <p className="text-sm text-muted-foreground">
-          Documento de <span className="font-medium text-foreground">{condominium.name}</span>.
-        </p>
+        <PageHeader
+          title={document.title}
+          description={
+            <>
+              Documento de <span className="font-medium text-foreground">{condominium.name}</span>.
+            </>
+          }
+          actions={
+            <>
+              <DocumentDownloadButton
+                condominiumId={condominiumId}
+                documentId={documentId}
+                label="Baixar documento"
+              />
+              <Button asChild variant="outline">
+                <Link href={`/condominios/${condominiumId}/documentos/${documentId}/substituir`}>
+                  <Replace className="size-4" aria-hidden="true" />
+                  Substituir documento
+                </Link>
+              </Button>
+            </>
+          }
+        />
       </div>
 
-      <Card className="max-w-2xl">
-        <CardHeader>
-          <CardTitle>Informações do documento</CardTitle>
-          <CardDescription>Dados cadastrais e metadados do arquivo.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <dl className="grid gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-1">
-              <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                Arquivo
-              </dt>
-              <dd className="text-sm font-medium break-words">{document.original_filename}</dd>
-            </div>
-            <div className="flex flex-col gap-1">
-              <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                Tipo
-              </dt>
-              <dd className="text-sm">{getDocumentTypeLabel(document.mime_type)}</dd>
-            </div>
-            <div className="flex flex-col gap-1">
-              <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                Tamanho
-              </dt>
-              <dd className="text-sm">{formatFileSize(document.size_bytes)}</dd>
-            </div>
-            <div className="flex flex-col gap-1">
-              <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                Autor
-              </dt>
-              <dd className="text-sm">{document.uploaded_by_name}</dd>
-            </div>
-            <div className="flex flex-col gap-1">
-              <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                Enviado em
-              </dt>
-              <dd className="text-sm">{formatDateTime(document.created_at)}</dd>
-            </div>
-            <div className="flex flex-col gap-1">
-              <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                Última atualização
-              </dt>
-              <dd className="text-sm">{formatDateTime(document.updated_at)}</dd>
-            </div>
-            {document.description ? (
-              <div className="flex flex-col gap-1 sm:col-span-2">
-                <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                  Descrição
-                </dt>
-                <dd className="text-sm break-words whitespace-pre-line">{document.description}</dd>
-              </div>
-            ) : null}
-          </dl>
-        </CardContent>
-      </Card>
+      <div className="grid gap-6 xl:grid-cols-[1fr_360px] xl:items-start">
+        <div className="flex flex-col gap-6">
+          <SectionCard
+            title="Informações do documento"
+            description="Dados cadastrais e metadados do arquivo."
+          >
+            <DataList items={details} />
+          </SectionCard>
 
-      <DocumentIndexingPanel
-        condominiumId={condominiumId}
-        documentId={documentId}
-        mimeType={document.mime_type}
-        indexingStatus={document.indexing_status}
-        indexingError={document.indexing_error}
-        indexingStartedAt={document.indexing_started_at}
-        indexedAt={document.indexed_at}
-      />
-
-      <div className="flex max-w-2xl flex-col gap-3">
-        <div className="flex flex-wrap items-start gap-3">
-          <DocumentDownloadButton condominiumId={condominiumId} documentId={documentId} />
-          <Button asChild variant="outline">
-            <Link href={`/condominios/${condominiumId}/documentos/${documentId}/substituir`}>
-              Substituir documento
-            </Link>
-          </Button>
+          <DocumentIndexingPanel
+            condominiumId={condominiumId}
+            documentId={documentId}
+            mimeType={document.mime_type}
+            indexingStatus={document.indexing_status}
+            indexingError={document.indexing_error}
+            indexingStartedAt={document.indexing_started_at}
+            indexedAt={document.indexed_at}
+          />
         </div>
-        <DocumentDeleteButton
-          condominiumId={condominiumId}
-          documentId={documentId}
-          documentTitle={document.title}
-        />
+
+        <SectionCard
+          title="Zona de risco"
+          description="A exclusão remove o registro e o arquivo armazenado. Esta ação não pode ser desfeita."
+        >
+          <div className="flex flex-col gap-3">
+            <p className="text-sm text-muted-foreground">
+              Se precisar apenas trocar o arquivo, use “Substituir documento” para manter o
+              histórico de cadastro.
+            </p>
+            <DocumentDeleteButton
+              condominiumId={condominiumId}
+              documentId={documentId}
+              documentTitle={document.title}
+            />
+          </div>
+        </SectionCard>
       </div>
     </main>
   );
