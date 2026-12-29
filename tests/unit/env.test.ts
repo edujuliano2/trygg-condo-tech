@@ -69,13 +69,13 @@ describe("parseServerEnv", () => {
     expect(env.SENTRY_PROJECT).toBeUndefined();
   });
 
-  it("exige a service role key no servidor", () => {
-    expect(() =>
-      parseServerEnv({
-        ...validServerEnv,
-        SUPABASE_SERVICE_ROLE_KEY: "",
-      }),
-    ).toThrow(/SUPABASE_SERVICE_ROLE_KEY/);
+  it("permite service role key ausente para degradação controlada da auditoria", () => {
+    const env = parseServerEnv({
+      ...validServerEnv,
+      SUPABASE_SERVICE_ROLE_KEY: "",
+    });
+
+    expect(env.SUPABASE_SERVICE_ROLE_KEY).toBeUndefined();
   });
 
   it("exige APP_URL válida no servidor", () => {

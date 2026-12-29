@@ -29,7 +29,13 @@ const clientEnvSchema = z.object({
 });
 
 const serverEnvSchema = clientEnvSchema.extend({
-  SUPABASE_SERVICE_ROLE_KEY: z.string().trim().min(1),
+  // Opcional para permitir execução local sem service_role; o módulo de
+  // auditoria degrada de forma controlada (falha registrada em log/Sentry).
+  SUPABASE_SERVICE_ROLE_KEY: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => (value ? value : undefined)),
   APP_URL: httpUrl,
   SENTRY_DSN: optionalUrl,
   SENTRY_AUTH_TOKEN: z
