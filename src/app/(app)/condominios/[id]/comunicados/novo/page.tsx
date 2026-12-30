@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Info } from "lucide-react";
 
 import { AnnouncementRequestForm } from "@/components/announcements/announcement-request-form";
-import { PageHeader } from "@/components/shared/page-header";
+import { CondominiumContextHeader } from "@/components/condominiums/condominium-context-header";
 import { SectionCard } from "@/components/shared/section-card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -75,23 +75,18 @@ export default async function NewAnnouncementPage({ params }: NewAnnouncementPag
 
   return (
     <main className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3">
-        <Link
-          href={`/condominios/${condominiumId}`}
-          className="w-fit text-xs text-muted-foreground underline-offset-4 hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
-        >
-          ← Voltar para o condomínio
-        </Link>
-        <PageHeader
-          title="Novo comunicado"
-          description={
-            <>
-              Descreva o comunicado para{" "}
-              <span className="font-medium text-foreground">{condominium.name}</span>. O texto será
-              gerado por IA como rascunho e precisará da sua revisão e aprovação explícita.
-            </>
-          }
-        />
+      <CondominiumContextHeader
+        condominiumId={condominiumId}
+        condominiumName={condominium.name}
+        active="announcements"
+      />
+
+      <div className="flex flex-col gap-1">
+        <h2 className="font-display text-2xl font-semibold tracking-tight">Novo comunicado</h2>
+        <p className="max-w-2xl text-sm text-muted-foreground sm:text-base">
+          Descreva o comunicado para este condomínio. O texto será gerado por IA como rascunho e
+          precisará da sua revisão e aprovação explícita.
+        </p>
       </div>
 
       <Alert>
