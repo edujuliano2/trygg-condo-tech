@@ -2,7 +2,7 @@
 
 **Data:** 30/12/2026
 **Responsável:** Engineer
-**Status:** ✅ **TESTED** (homologação local/SQL/E2E simulado) — publicação em produção via Vercel e validações HTTP registradas na seção 8
+**Status:** ✅ **TESTED** — homologação local/SQL/E2E simulado, publicação em produção via Vercel **READY** e validações HTTP registradas na seção 8
 **Referências:** `docs/product/REQUISITOS_INCREMENTO_6_ENTRADA_POR_VOZ.md` v1.0 (APPROVED); `docs/architecture/PLANO_TECNICO_INCREMENTO_6_ENTRADA_POR_VOZ.md` v1.0 (APROVADO); ADR-020 (APROVADA); `workspace/approvals/APROVACAO_PLANO_TECNICO_INCREMENTO_6_v1.0.md`; ADR-008/ADR-009/ADR-013/ADR-015
 
 ## 1. Resumo das entregas
@@ -11,7 +11,7 @@
 |---|---|---|---|
 | **E1** | #42 | **TESTED** | Migration aditiva `extend_ai_usage_transcription_and_rpcs` (versão `20261230195714`, 27 migrations): `ai_usage.kind='transcription'` (`accepted|success|error|timeout`), índices parciais, 3 RPCs `SECURITY DEFINER`/`search_path=''` (`reserve_transcription` 20/h/usuário e 300 min/mês/org, `finalize_transcription`, `get_transcription_usage_summary`) e grants mínimos; `POST /api/transcriptions` (Node.js, `maxDuration=60`) com auth/tenant/MIME/4 MB/duração/reserva/provider/finalização/auditoria sem conteúdo; wrapper `transcribeAudio` OpenAI (`gpt-4o-mini-transcribe`, `language='pt'`, sem fallback); env/config; testes e SQL T6 rollback. |
 | **E2** | #43 | **TESTED** | Componente `VoiceInput` (MediaRecorder/MIME fallback, mono ~64 kbps, timer/parar/cancelar, auto-stop 2 min, estados acessíveis, consentimento `Dialog`/`localStorage` com fallback em memória, inserção editável no cursor/fim respeitando `maxLength`, sem auto-submit, cleanup/abort, `demoMode`); integração nos 9 campos elegíveis (8 arquivos) e ausência em campos não elegíveis; `docs/design/DESIGN_SYSTEM.md` §11 e demo no `/design-system`. |
-| **E3** | (este PR) | **IN_PROGRESS** (deploy em seguida) | E2E/Playwright com mídia/endpoint simulados (adicionado; execução local 15 pass/27 skip/0 fail), README/`.env.example`, homologação local (suíte completa/E2E/`get_advisors`/SQL), relatório consolidado; deploy Vercel/validações de produção na sequência. |
+| **E3** | #44 | **TESTED** | E2E/Playwright com mídia/endpoint simulados, README, homologação local/SQL/`get_advisors`, relatório consolidado e deploy de produção Vercel `READY` com validações HTTP. |
 
 ## 2. Banco de dados (27 migrations; 1 nova na E1)
 
@@ -68,7 +68,14 @@
 - **Demais itens do parking lot** (PL-01 Sentry, PL-02/03 CI/E2E, PL-04/05 Auth, PL-06 rotação, PL-07 CSP, PL-08 pg-meta, PL-10 SMTP, PL-12 antivírus, PL-13 órfãos) permanecem.
 - Nenhum item fora do escopo D-62 a D-70 foi implementado (sem streaming/tempo real, wake word, comandos, gravação em background, armazenamento/histórico de áudio, diarização, tradução, voz em campos não elegíveis, app nativo, telefonia, WhatsApp/n8n, white-label).
 
-## 8. Publicação em produção (Vercel)
+## 8. Publicação em produção (Vercel) — realizada
 
-- **Deploy:** a ser registrado após o merge/deploy automático da `main` (projeto `trygg-condo-tech`, `prj_AeOheOlbXigUspkwJVwrITY0ezno`, team `team_cOUqUxvEKrO1LF3hGripTWjm`), com validação de `READY`, rotas públicas/protegidas, `POST /api/transcriptions` sem sessão negado (401/erro padronizado, sem transcrição), headers de segurança e build sem erros.
-- **Nota:** seção atualizada após a publicação e validações HTTP reais (PR documental de homologação).
+- **Projeto:** `trygg-condo-tech` (`prj_AeOheOlbXigUspkwJVwrITY0ezno`, team `team_cOUqUxvEKrO1LF3hGripTWjm`, slug `ejulian`); deploy automático da `main` após merge do PR #44 (commit `8520c2a360ad94cba5f668c537ab2d985972bd25`).
+- **Deploy:** `dpl_ADBuhQC6viTLn98kC9GywLveacUy` — estado **READY** (build concluído sem erros), URL de produção `https://trygg-condo-tech.vercel.app` (aliases `trygg-condo-tech.vercel.app`, `trygg-condo-tech-ejulian.vercel.app`, `trygg-condo-tech-git-main-ejulian.vercel.app`).
+- **Validações HTTP reais (30/12/2026):**
+  - **Públicas 200:** `/` (200), `/login` (200), `/cadastro` (200), `/icon.svg` (200).
+  - **Protegidas 307 → login (sem vazar dados):** `/painel`, `/perfil`, `/condominios`, `/design-system`, `/condominios/<uuid>/documentos`, `/condominios/<uuid>/assistente`, `/condominios/<uuid>/comunicados`, `/condominios/<uuid>/atas`, `/condominios/<uuid>/tarefas` — todas retornam `307` com `Location: /login?next=...`.
+  - **`POST /api/transcriptions` sem sessão:** **401** com `{"ok":false,"code":"UNAUTHENTICATED","message":"Sua sessão expirou. Entre novamente."}` — nenhuma transcrição/execução de provedor.
+  - **`GET /api/transcriptions`:** **405** com `{"ok":false,"code":"METHOD_NOT_ALLOWED","message":"Método não permitido."}`.
+  - **Headers de segurança presentes:** `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()`, `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`; sem `X-Powered-By`.
+- **Banco após homologação:** 27 migrations; `ai_usage kind='transcription'=0`; 0 colunas `transcript/audio/content/text`; 1 usuário/1 organização/1 condomínio preservados; nenhuma DDL/DML persistente de teste.
