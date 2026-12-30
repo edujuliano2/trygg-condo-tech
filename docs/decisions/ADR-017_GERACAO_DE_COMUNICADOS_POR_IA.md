@@ -1,6 +1,6 @@
 # ADR-017 — Geração de comunicados por IA (RAG opcional, guardrails, `[A CONFIRMAR]`, limites/consumo em `ai_usage`, sem publicação)
 
-**Status:** 📝 **PROPOSTO** — aguardando validação do Product Owner (não aprovado; implementação somente após autorização explícita — PRD §15; `engineer.md` §3)
+**Status:** ✅ **APROVADO** pelo Product Owner em 30/12/2026 — ver `workspace/approvals/APROVACAO_PLANO_TECNICO_INCREMENTO_4_v1.0.md` (implementação E1–E4 e deploy via Vercel autorizados)
 **Data:** 30/12/2026
 **Incremento:** 4 — Gerador de Comunicados
 **Decisores:** Engineer (proposta); validação: Product Owner

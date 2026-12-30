@@ -1,10 +1,12 @@
 # Plano Técnico — Incremento 4: Gerador de Comunicados
 
 **Produto:** Síndico Assistente IA — Trygg Condo Tech
-**Versão do plano:** 1.0 **PROPOSTO** — aguardando validação do Product Owner
+**Versão do plano:** 1.0
 **Data:** 30/12/2026
 **Autoria:** Engineer
-**Status:** 📝 **PROPOSTO / PLANNED** — **nenhuma implementação, migration, DDL, instalação de dependência ou alteração de produção foi executada**. A implementação somente inicia após validação explícita do Product Owner (PRD §15; `engineer.md` §3–§4 Etapa 2).
+**Status:** ✅ **APROVADO** pelo Product Owner em 30/12/2026 — plano técnico, ADR-016/ADR-017 e pontos V4-01 a V4-14 aprovados conforme recomendação do Engineer; implementação E1–E4 e publicação em produção via Vercel autorizadas (registro em `workspace/approvals/APROVACAO_PLANO_TECNICO_INCREMENTO_4_v1.0.md`; PR #29).
+
+> **Aprovação do Product Owner (30/12/2026):** manifestação “sim” registrada em `workspace/approvals/APROVACAO_PLANO_TECNICO_INCREMENTO_4_v1.0.md`: plano aprovado, ADR-016/017 aprovadas, V4-01 a V4-14 aprovados conforme recomendação, implementação E1–E4 e deploy de produção via Vercel autorizados. O status inicial das entregas permanece `PLANNED` até a execução real de cada entrega.
 
 ### Fontes consultadas
 
