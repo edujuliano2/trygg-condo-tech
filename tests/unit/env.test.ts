@@ -88,6 +88,21 @@ describe("parseServerEnv", () => {
     expect(env.AI_ORG_MONTHLY_LIMIT).toBeUndefined();
     expect(env.AI_RETRIEVAL_TOP_K).toBeUndefined();
     expect(env.AI_RETRIEVAL_MIN_SIMILARITY).toBeUndefined();
+    expect(env.MINUTE_USER_HOURLY_LIMIT).toBeUndefined();
+    expect(env.MINUTE_ORG_MONTHLY_LIMIT).toBeUndefined();
+  });
+
+  it("valida limites opcionais de geração de atas (MINUTE_*)", () => {
+    const env = parseServerEnv({
+      ...validServerEnv,
+      MINUTE_USER_HOURLY_LIMIT: "5",
+      MINUTE_ORG_MONTHLY_LIMIT: "50",
+    });
+    expect(env.MINUTE_USER_HOURLY_LIMIT).toBe(5);
+    expect(env.MINUTE_ORG_MONTHLY_LIMIT).toBe(50);
+    expect(() => parseServerEnv({ ...validServerEnv, MINUTE_USER_HOURLY_LIMIT: "0" })).toThrow(
+      /MINUTE_USER_HOURLY_LIMIT/,
+    );
   });
 
   it("valida e converte parâmetros numéricos de IA", () => {

@@ -14,7 +14,12 @@ import {
   AI_DEFAULT_RETRIEVAL_TOP_K,
   AI_DEFAULT_USER_HOURLY_LIMIT,
   AI_EMBEDDING_DIMENSIONS,
+  MINUTE_CHAT_MAX_OUTPUT_TOKENS,
+  MINUTE_DEFAULT_ORG_MONTHLY_LIMIT,
+  MINUTE_DEFAULT_USER_HOURLY_LIMIT,
+  MINUTE_MAX_PROMPT_CHARS,
   getAiConfig,
+  getMinuteAiConfig,
 } from "@/lib/ai/config";
 
 beforeEach(() => {
@@ -69,5 +74,39 @@ describe("getAiConfig", () => {
     expect(config.orgMonthlyLimit).toBe(50);
     expect(config.retrievalTopK).toBe(4);
     expect(config.minSimilarity).toBe(0.5);
+  });
+});
+
+describe("getMinuteAiConfig", () => {
+  it("usa defaults aprovados de atas (5/h/usuário, 50/mês/org, 6.000 tokens, teto de prompt)", () => {
+    getServerEnvMock.mockReturnValue({
+      OPENAI_CHAT_MODEL: undefined,
+      MINUTE_USER_HOURLY_LIMIT: undefined,
+      MINUTE_ORG_MONTHLY_LIMIT: undefined,
+    });
+
+    const config = getMinuteAiConfig();
+
+    expect(config.userHourlyLimit).toBe(MINUTE_DEFAULT_USER_HOURLY_LIMIT);
+    expect(config.userHourlyLimit).toBe(5);
+    expect(config.orgMonthlyLimit).toBe(MINUTE_DEFAULT_ORG_MONTHLY_LIMIT);
+    expect(config.orgMonthlyLimit).toBe(50);
+    expect(config.chatModel).toBe("gpt-4o-mini");
+    expect(config.maxOutputTokens).toBe(MINUTE_CHAT_MAX_OUTPUT_TOKENS);
+    expect(config.maxOutputTokens).toBe(6000);
+    expect(config.maxPromptChars).toBe(MINUTE_MAX_PROMPT_CHARS);
+  });
+
+  it("respeita overrides de limites e modelo", () => {
+    getServerEnvMock.mockReturnValue({
+      OPENAI_CHAT_MODEL: "gpt-4o-mini",
+      MINUTE_USER_HOURLY_LIMIT: 3,
+      MINUTE_ORG_MONTHLY_LIMIT: 30,
+    });
+
+    const config = getMinuteAiConfig();
+
+    expect(config.userHourlyLimit).toBe(3);
+    expect(config.orgMonthlyLimit).toBe(30);
   });
 });
