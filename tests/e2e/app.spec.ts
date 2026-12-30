@@ -191,6 +191,124 @@ test.describe("Área autenticada", () => {
     await expect(trigger).toBeFocused();
   });
 
+  test("entrada por voz: consentimento, gravação/cancelar, transcrição, limite e campos não elegíveis (mídia/endpoint simulados)", async ({
+    page,
+  }, testInfo) => {
+    test.skip(!E2E_AUTH.condoId, "Defina E2E_CONDO_ID para validar a entrada por voz.");
+    const who = projectLabel(testInfo.project.name);
+    let transcriptionCalls = 0;
+
+    await page.addInitScript(() => {
+      class MockMediaRecorder {
+        static isTypeSupported() {
+          return true;
+        }
+        state: string = "inactive";
+        mimeType: string;
+        ondataavailable: ((event: { data: Blob }) => void) | null = null;
+        onstop: (() => void) | null = null;
+        onerror: (() => void) | null = null;
+        constructor(_stream: unknown, options?: { mimeType?: string }) {
+          this.mimeType = options?.mimeType ?? "audio/webm";
+        }
+        start() {
+          this.state = "recording";
+        }
+        stop() {
+          if (this.state === "inactive") {
+            return;
+          }
+          this.state = "inactive";
+          const bytes = new Uint8Array(2048);
+          const data = new Blob([bytes], { type: this.mimeType });
+          this.ondataavailable?.({ data });
+          this.onstop?.();
+        }
+      }
+      Object.defineProperty(navigator, "mediaDevices", {
+        value: {
+          getUserMedia: async () => ({ getTracks: () => [{ stop: () => undefined }] }),
+        },
+        configurable: true,
+      });
+      Object.defineProperty(window, "MediaRecorder", {
+        value: MockMediaRecorder,
+        configurable: true,
+      });
+    });
+
+    await page.route("**/api/transcriptions", async (route) => {
+      transcriptionCalls += 1;
+      if (transcriptionCalls === 2) {
+        await route.fulfill({
+          status: 429,
+          contentType: "application/json",
+          body: JSON.stringify({
+            ok: false,
+            code: "AI_USAGE_LIMIT_EXCEEDED",
+            message: "Limite de transcrições atingido nesta hora (20/20).",
+          }),
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({ text: "Tarefa descrita por voz" }),
+      });
+    });
+
+    await page.goto(`/condominios/${E2E_AUTH.condoId}/tarefas`);
+    await page.getByRole("button", { name: "Nova tarefa" }).click();
+    const taskDialog = page.getByRole("dialog", { name: "Nova tarefa" });
+
+    await taskDialog.getByRole("button", { name: "Ditar por voz em descrição da tarefa" }).click();
+    const consentDialog = page.getByRole("dialog", { name: "Usar microfone para ditado?" });
+    await expect(consentDialog).toBeVisible();
+    await expect(consentDialog).toContainText("não é armazenado");
+    await consentDialog.getByRole("button", { name: "Aceitar e gravar" }).click();
+    await taskDialog.getByRole("button", { name: "Parar gravação" }).waitFor();
+    await page.waitForTimeout(700);
+    await taskDialog.getByRole("button", { name: "Parar gravação" }).click();
+    await expect(taskDialog.getByLabel("Descrição (opcional)")).toHaveValue(
+      "Tarefa descrita por voz",
+    );
+    await expect(taskDialog).toBeVisible();
+    expect(
+      await taskDialog
+        .getByLabel("Título")
+        .evaluate((el) => Boolean(el.closest('[data-slot="voice-input"]'))),
+    ).toBe(false);
+    await capture(page, `${who}-tarefas-voz`);
+
+    await taskDialog.getByRole("button", { name: "Ditar por voz em descrição da tarefa" }).click();
+    await taskDialog.getByRole("button", { name: "Cancelar gravação" }).click();
+    await expect(taskDialog.getByLabel("Descrição (opcional)")).toHaveValue(
+      "Tarefa descrita por voz",
+    );
+
+    await taskDialog.getByRole("button", { name: "Ditar por voz em descrição da tarefa" }).click();
+    await taskDialog.getByRole("button", { name: "Parar gravação" }).waitFor();
+    await page.waitForTimeout(700);
+    await taskDialog.getByRole("button", { name: "Parar gravação" }).click();
+    await expect(taskDialog.getByRole("alert")).toContainText(
+      "Limite de transcrições atingido nesta hora (20/20).",
+    );
+    await taskDialog
+      .getByRole("button", { name: "Tentar ditar novamente em descrição da tarefa" })
+      .click();
+    await taskDialog.getByRole("button", { name: "Parar gravação" }).waitFor();
+    await page.waitForTimeout(700);
+    await taskDialog.getByRole("button", { name: "Parar gravação" }).click();
+    await expect(taskDialog.getByLabel("Descrição (opcional)")).toHaveValue(
+      "Tarefa descrita por voz Tarefa descrita por voz",
+    );
+
+    await page.goto(`/condominios/${E2E_AUTH.condoId}/atas/nova`);
+    await expect(page.getByRole("button", { name: /Ditar por voz em/ })).toHaveCount(2);
+    await expectNoHorizontalOverflow(page);
+  });
+
   test("itens sem funcionalidade permanecem Em breve desabilitados e itens ativos usam aria-current", async ({
     page,
   }, testInfo) => {

@@ -2,7 +2,7 @@
 
 Plataforma SaaS multi-tenant para síndicos profissionais administrarem múltiplos condomínios em um único ambiente, com isolamento rigoroso de dados entre organizações.
 
-## Incremento atual — Incrementos 1 (Fundação), 2 (Gestão Documental), 3 (Assistente de IA e RAG), 4 (Gerador de Comunicados) e 5 (Gerador de Atas e Tarefas)
+## Incremento atual — Incrementos 1 (Fundação), 2 (Gestão Documental), 3 (Assistente de IA e RAG), 4 (Gerador de Comunicados), 5 (Gerador de Atas e Tarefas) e 6 (Entrada por Voz / Ditado)
 
 Escopo aprovado do Incremento 1 (ver `docs/product/REQUISITOS_INCREMENTO_1_FUNDACAO.md`):
 
@@ -48,6 +48,15 @@ Escopo aprovado do Incremento 5 — Gerador de Atas e Tarefas (ver `docs/product
 - **Navegação/painel:** **Atas e reuniões** e **Tarefas** como itens contextuais do condomínio + abas no header; 6º `StatCard` “Tarefas” no painel (pendentes + em andamento; dica com atrasadas) via leitura RLS.
 - Fora do escopo do Incremento 5: publicação/envio de atas/comunicados, assinatura digital, DOCX, WhatsApp/Evolution/n8n, white-label configurável (Fase 7), IA em tarefas, tarefas globais, responsável/assignee, anexos, comentários, subtarefas, checklist, recorrência, lembretes/notificações, calendário Google/Outlook, presença/votação/quórum estruturados, edição colaborativa em tempo real, portal do morador, financeiro e **entrada por voz (PL-14)**.
 
+Escopo aprovado do Incremento 6 — Entrada por Voz / Ditado (ver `docs/product/REQUISITOS_INCREMENTO_6_ENTRADA_POR_VOZ.md`, `docs/architecture/PLANO_TECNICO_INCREMENTO_6_ENTRADA_POR_VOZ.md` e ADR-020):
+
+- **Componente `VoiceInput`:** botão de microfone integrado a campos de texto livre multilinha (`MediaRecorder` nativo com negociação `webm/opus` → `ogg` → `mp4` fallback, mono ~64 kbps), timer/parar/cancelar/auto-stop 2 min, estados acessíveis, inserção editável no cursor/fim respeitando `maxLength` (parcial + aviso), múltiplas gravações, **sem envio automático** do formulário; digitação sempre disponível.
+- **Campos elegíveis (9 em 8 arquivos):** pergunta do Assistente; solicitação de Comunicado (novo + nova versão) e corpo do Comunicado; deliberações/notas e corpo da Ata; descrição de Tarefa; descrição de Documento (≤500). Campos de uma linha/sensíveis/estruturados permanecem sem ditado.
+- **Endpoint `POST /api/transcriptions`:** Route Handler Node.js (`maxDuration=60`) autenticado; valida sessão/organização/condomínio, multipart `file` + `condominiumId` + `durationMs`, MIME whitelist (`webm/ogg/mp4/m4a/mpeg/wav`), assinatura básica de container, teto técnico **4.000.000 bytes (~4 MB)** compatível com o limite de payload da Vercel, duração 500–120.000 ms; transcrição OpenAI (`gpt-4o-mini-transcribe` via `OPENAI_TRANSCRIBE_MODEL`, `language='pt'`, sem prompt/stream/diarização/fallback, timeout 45 s); resposta `200 { text }` apenas; erros padronizados em pt-BR.
+- **Privacidade/LGPD:** áudio processado em memória e descartado; transcrição não persistida; `ai_usage` (`kind='transcription'`, 20/h/usuário e 300 min/mês/org configuráveis) e auditoria/logs sem conteúdo; consentimento no primeiro uso por navegador (`Dialog` + `localStorage` `trygg:voice-consent:v1` com fallback em memória); aviso “O áudio é enviado para transcrição e não é armazenado”; PL-09/DPA antes de produção com dados reais.
+- **Limites/consumo:** RPCs `reserve_transcription`/`finalize_transcription`/`get_transcription_usage_summary` (`SECURITY DEFINER`, `search_path=''`, advisory lock por organização; falhas/timeout contam; bloqueio antes do provedor); `duration_ms` = duração do áudio, tokens quando disponíveis; sem novas tabelas/colunas e sem novas dependências.
+- **Fora do escopo (D-69):** transcrição em tempo real/streaming, wake word, comandos por voz, gravação em segundo plano, armazenamento/histórico de áudio/transcrição, diarização, tradução, voz em campos não elegíveis, app nativo/telefonia, WhatsApp/Evolution/n8n, white-label.
+
 ### Rotas de documentos
 
 - `/condominios/[id]/documentos` — lista paginada de documentos do condomínio (com estado de indexação).
@@ -76,6 +85,10 @@ Escopo aprovado do Incremento 5 — Gerador de Atas e Tarefas (ver `docs/product
 ### Rotas de tarefas
 
 - `/condominios/[id]/tarefas` — tarefas do condomínio com visões Pendentes/Atrasadas/Concluídas, filtro de prioridade, busca, ordenação, paginação, criação/edição em `Dialog`, ações Iniciar/Concluir/Reabrir e exclusão.
+
+### Endpoint de transcrição (voz)
+
+- `POST /api/transcriptions` — endpoint autenticado usado pelo componente `VoiceInput` (multipart `file` + `condominiumId` + `durationMs`; retorna `{ "text": "..." }`; áudio/transcrição não são persistidos). O componente é documentado em `docs/design/DESIGN_SYSTEM.md` (§11) e demonstrado no `/design-system` em `demoMode` (sem microfone/rede/consumo).
 
 ## Stack
 
@@ -129,6 +142,9 @@ A aplicação sobe em `http://localhost:3000`.
 | `ANNOUNCEMENT_ORG_MONTHLY_LIMIT`                    | Somente servidor | Limite de gerações de comunicados por organização/mês (opcional; default 100 — D-34)                                                                                                                       |
 | `MINUTE_USER_HOURLY_LIMIT`                          | Somente servidor | Limite de gerações de atas por usuário/hora (opcional; default 5 — D-47)                                                                                                                                   |
 | `MINUTE_ORG_MONTHLY_LIMIT`                          | Somente servidor | Limite de gerações de atas por organização/mês (opcional; default 50 — D-47)                                                                                                                               |
+| `OPENAI_TRANSCRIBE_MODEL`                           | Somente servidor | Modelo de transcrição OpenAI (opcional; default `gpt-4o-mini-transcribe` — D-64)                                                                                                                           |
+| `TRANSCRIPTION_USER_HOURLY_LIMIT`                   | Somente servidor | Limite de transcrições por usuário/hora (opcional; default 20 — D-66)                                                                                                                                      |
+| `TRANSCRIPTION_ORG_MONTHLY_MINUTES`                 | Somente servidor | Limite de minutos de transcrição por organização/mês (opcional; default 300 — D-66)                                                                                                                        |
 
 A validação de ambiente fica em `src/lib/env.ts` (escopos cliente/servidor; mensagens citam apenas nomes de variáveis). **Nunca versione segredos reais**; `.env.local` está no `.gitignore`.
 
@@ -227,7 +243,7 @@ Diretriz vigente (`docs/decisions/ADR-008_DIRETRIZ_BANCO_DE_DADOS_VIA_MCP_SUPABA
 ## Deploy (Vercel) — somente com autorização do Product Owner
 
 - Projeto Vercel `trygg-condo-tech` linkado ao repositório GitHub (branch de produção `main`); deploy/merge/deploy em produção dependem de autorização explícita do PO.
-- Variáveis de ambiente configuradas no painel da Vercel (nomes): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `APP_URL`; opcionais: `SUPABASE_SERVICE_ROLE_KEY` (auditoria completa), `OPENAI_API_KEY` (sensitive), `OPENAI_CHAT_MODEL`, `OPENAI_EMBEDDING_MODEL`, `AI_USER_HOURLY_LIMIT`, `AI_ORG_MONTHLY_LIMIT`, `AI_RETRIEVAL_TOP_K`, `AI_RETRIEVAL_MIN_SIMILARITY`, `ANNOUNCEMENT_USER_HOURLY_LIMIT`, `ANNOUNCEMENT_ORG_MONTHLY_LIMIT`, `MINUTE_USER_HOURLY_LIMIT`, `MINUTE_ORG_MONTHLY_LIMIT` e `NEXT_PUBLIC_SENTRY_DSN`/`SENTRY_DSN` (+ `SENTRY_AUTH_TOKEN`/`SENTRY_ORG`/`SENTRY_PROJECT` para source maps). Valores não são versionados.
+- Variáveis de ambiente configuradas no painel da Vercel (nomes): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `APP_URL`; opcionais: `SUPABASE_SERVICE_ROLE_KEY` (auditoria completa), `OPENAI_API_KEY` (sensitive), `OPENAI_CHAT_MODEL`, `OPENAI_EMBEDDING_MODEL`, `AI_USER_HOURLY_LIMIT`, `AI_ORG_MONTHLY_LIMIT`, `AI_RETRIEVAL_TOP_K`, `AI_RETRIEVAL_MIN_SIMILARITY`, `ANNOUNCEMENT_USER_HOURLY_LIMIT`, `ANNOUNCEMENT_ORG_MONTHLY_LIMIT`, `MINUTE_USER_HOURLY_LIMIT`, `MINUTE_ORG_MONTHLY_LIMIT`, `OPENAI_TRANSCRIBE_MODEL`, `TRANSCRIPTION_USER_HOURLY_LIMIT`, `TRANSCRIPTION_ORG_MONTHLY_MINUTES` e `NEXT_PUBLIC_SENTRY_DSN`/`SENTRY_DSN` (+ `SENTRY_AUTH_TOKEN`/`SENTRY_ORG`/`SENTRY_PROJECT` para source maps). Valores não são versionados.
 - Configuração do Supabase Auth (confirmação de e-mail, política de senha, Secure Email Change, URLs de redirect/SMTP) é feita no projeto Supabase, nunca no repositório.
 
 ## Documentação
@@ -239,6 +255,7 @@ Diretriz vigente (`docs/decisions/ADR-008_DIRETRIZ_BANCO_DE_DADOS_VIA_MCP_SUPABA
 - Requisitos do Incremento 3: `docs/product/REQUISITOS_INCREMENTO_3_ASSISTENTE_IA.md` — Plano: `docs/architecture/PLANO_TECNICO_INCREMENTO_3_ASSISTENTE_IA.md`
 - Requisitos do Incremento 4: `docs/product/REQUISITOS_INCREMENTO_4_GERADOR_COMUNICADOS.md` — Plano: `docs/architecture/PLANO_TECNICO_INCREMENTO_4_GERADOR_COMUNICADOS.md`
 - Requisitos do Incremento 5: `docs/product/REQUISITOS_INCREMENTO_5_ATAS_E_TAREFAS.md` — Plano: `docs/architecture/PLANO_TECNICO_INCREMENTO_5_ATAS_E_TAREFAS.md`
-- ADRs: `docs/decisions/ADR-001...` a `ADR-019...`
+- Requisitos do Incremento 6: `docs/product/REQUISITOS_INCREMENTO_6_ENTRADA_POR_VOZ.md` — Plano: `docs/architecture/PLANO_TECNICO_INCREMENTO_6_ENTRADA_POR_VOZ.md`
+- ADRs: `docs/decisions/ADR-001...` a `ADR-020...`
 - Aprovações: `workspace/approvals/`
 - Relatórios de entrega e homologação: `workspace/reports/`
