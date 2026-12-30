@@ -14,12 +14,17 @@ import {
   AI_DEFAULT_RETRIEVAL_TOP_K,
   AI_DEFAULT_USER_HOURLY_LIMIT,
   AI_EMBEDDING_DIMENSIONS,
+  AI_DEFAULT_TRANSCRIBE_MODEL,
+  AI_TRANSCRIPTION_TIMEOUT_MS,
   MINUTE_CHAT_MAX_OUTPUT_TOKENS,
   MINUTE_DEFAULT_ORG_MONTHLY_LIMIT,
   MINUTE_DEFAULT_USER_HOURLY_LIMIT,
   MINUTE_MAX_PROMPT_CHARS,
+  TRANSCRIPTION_DEFAULT_ORG_MONTHLY_MINUTES,
+  TRANSCRIPTION_DEFAULT_USER_HOURLY_LIMIT,
   getAiConfig,
   getMinuteAiConfig,
+  getTranscriptionAiConfig,
 } from "@/lib/ai/config";
 
 beforeEach(() => {
@@ -108,5 +113,44 @@ describe("getMinuteAiConfig", () => {
 
     expect(config.userHourlyLimit).toBe(3);
     expect(config.orgMonthlyLimit).toBe(30);
+  });
+});
+
+describe("getTranscriptionAiConfig", () => {
+  it("usa defaults aprovados de transcrição (gpt-4o-mini-transcribe, 20/h/usuário, 300 min/mês/org, 45s)", () => {
+    getServerEnvMock.mockReturnValue({
+      OPENAI_API_KEY: undefined,
+      OPENAI_TRANSCRIBE_MODEL: undefined,
+      TRANSCRIPTION_USER_HOURLY_LIMIT: undefined,
+      TRANSCRIPTION_ORG_MONTHLY_MINUTES: undefined,
+    });
+
+    const config = getTranscriptionAiConfig();
+
+    expect(config.configured).toBe(false);
+    expect(config.model).toBe(AI_DEFAULT_TRANSCRIBE_MODEL);
+    expect(config.model).toBe("gpt-4o-mini-transcribe");
+    expect(config.userHourlyLimit).toBe(TRANSCRIPTION_DEFAULT_USER_HOURLY_LIMIT);
+    expect(config.userHourlyLimit).toBe(20);
+    expect(config.orgMonthlyMinutes).toBe(TRANSCRIPTION_DEFAULT_ORG_MONTHLY_MINUTES);
+    expect(config.orgMonthlyMinutes).toBe(300);
+    expect(config.timeoutMs).toBe(AI_TRANSCRIPTION_TIMEOUT_MS);
+    expect(config.timeoutMs).toBe(45_000);
+  });
+
+  it("respeita overrides de modelo/limites e marca configured com OPENAI_API_KEY", () => {
+    getServerEnvMock.mockReturnValue({
+      OPENAI_API_KEY: "test-key-placeholder",
+      OPENAI_TRANSCRIBE_MODEL: "whisper-1",
+      TRANSCRIPTION_USER_HOURLY_LIMIT: 10,
+      TRANSCRIPTION_ORG_MONTHLY_MINUTES: 120,
+    });
+
+    const config = getTranscriptionAiConfig();
+
+    expect(config.configured).toBe(true);
+    expect(config.model).toBe("whisper-1");
+    expect(config.userHourlyLimit).toBe(10);
+    expect(config.orgMonthlyMinutes).toBe(120);
   });
 });

@@ -90,6 +90,24 @@ describe("parseServerEnv", () => {
     expect(env.AI_RETRIEVAL_MIN_SIMILARITY).toBeUndefined();
     expect(env.MINUTE_USER_HOURLY_LIMIT).toBeUndefined();
     expect(env.MINUTE_ORG_MONTHLY_LIMIT).toBeUndefined();
+    expect(env.OPENAI_TRANSCRIBE_MODEL).toBeUndefined();
+    expect(env.TRANSCRIPTION_USER_HOURLY_LIMIT).toBeUndefined();
+    expect(env.TRANSCRIPTION_ORG_MONTHLY_MINUTES).toBeUndefined();
+  });
+
+  it("valida modelo e limites opcionais de transcrição (Incremento 6)", () => {
+    const env = parseServerEnv({
+      ...validServerEnv,
+      OPENAI_TRANSCRIBE_MODEL: " gpt-4o-mini-transcribe ",
+      TRANSCRIPTION_USER_HOURLY_LIMIT: "20",
+      TRANSCRIPTION_ORG_MONTHLY_MINUTES: "300",
+    });
+    expect(env.OPENAI_TRANSCRIBE_MODEL).toBe("gpt-4o-mini-transcribe");
+    expect(env.TRANSCRIPTION_USER_HOURLY_LIMIT).toBe(20);
+    expect(env.TRANSCRIPTION_ORG_MONTHLY_MINUTES).toBe(300);
+    expect(() =>
+      parseServerEnv({ ...validServerEnv, TRANSCRIPTION_ORG_MONTHLY_MINUTES: "0" }),
+    ).toThrow(/TRANSCRIPTION_ORG_MONTHLY_MINUTES/);
   });
 
   it("valida limites opcionais de geração de atas (MINUTE_*)", () => {

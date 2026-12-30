@@ -6,10 +6,12 @@ import {
   AI_CHAT_MAX_OUTPUT_TOKENS,
   AI_CHAT_TEMPERATURE,
   AI_CHAT_TIMEOUT_MS,
+  AI_DEFAULT_TRANSCRIBE_MODEL,
   AI_EMBEDDING_DIMENSIONS,
   AI_EMBEDDING_TIMEOUT_MS,
   AI_MAX_RETRIES,
   AI_RETRY_DELAY_MS,
+  AI_TRANSCRIPTION_TIMEOUT_MS,
 } from "@/lib/ai/config";
 import {
   AiProviderError,
@@ -17,12 +19,16 @@ import {
   type AiChatResult,
   type AiEmbeddingResult,
   type AiProvider,
+  type AiTranscriptionInput,
+  type AiTranscriptionResult,
+  type AiTranscriptionUsage,
 } from "@/server/ai/provider/types";
 
 interface OpenAiProviderOptions {
   apiKey: string;
   chatModel: string;
   embeddingModel: string;
+  transcribeModel?: string;
 }
 
 function isRetryable(error: AiProviderError): boolean {
@@ -194,6 +200,50 @@ export function createOpenAiProvider(options: OpenAiProviderOptions): AiProvider
             outputTokens: toTokenNumber(response.usage?.completion_tokens),
           },
         };
+      });
+    },
+
+    async transcribeAudio(input: AiTranscriptionInput): Promise<AiTranscriptionResult> {
+      const model = options.transcribeModel ?? AI_DEFAULT_TRANSCRIBE_MODEL;
+
+      return withRetry(async () => {
+        const file = new File([new Uint8Array(input.audio)], input.filename, {
+          type: input.mimeType,
+        });
+
+        const response = await client.audio.transcriptions.create(
+          {
+            file,
+            model,
+            language: input.language ?? "pt",
+            response_format: "json",
+          },
+          { timeout: AI_TRANSCRIPTION_TIMEOUT_MS, maxRetries: 0 },
+        );
+
+        const text = typeof response.text === "string" ? response.text.trim() : "";
+        const rawUsage = (response as { usage?: unknown }).usage;
+        let usage: AiTranscriptionUsage | undefined;
+
+        if (rawUsage && typeof rawUsage === "object") {
+          const record = rawUsage as Record<string, unknown>;
+
+          if (record.type === "tokens") {
+            const details =
+              record.input_token_details && typeof record.input_token_details === "object"
+                ? (record.input_token_details as Record<string, unknown>)
+                : null;
+            usage = {
+              inputTokens: toTokenNumber(record.input_tokens),
+              outputTokens: toTokenNumber(record.output_tokens),
+              audioTokens: details ? toTokenNumber(details.audio_tokens) : undefined,
+            };
+          } else if (record.type === "duration") {
+            usage = { audioSeconds: toTokenNumber(record.seconds) };
+          }
+        }
+
+        return { text, model, usage };
       });
     },
   };
