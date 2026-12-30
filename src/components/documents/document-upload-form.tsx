@@ -3,12 +3,13 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 
 import {
   confirmDocumentUploadAction,
   prepareDocumentUploadAction,
 } from "@/app/(app)/condominios/[id]/documentos/actions";
+import { VoiceInput } from "@/components/shared/voice-input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,7 +22,6 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import {
   DOCUMENT_ACCEPT_ATTRIBUTE,
   DOCUMENT_BUCKET,
@@ -68,6 +68,7 @@ export function DocumentUploadForm({ condominiumId, condominiumName }: DocumentU
     handleSubmit,
     setValue,
     setError,
+    control,
     formState: { errors },
   } = useForm<DocumentMetadataInput>({
     resolver: zodResolver(documentMetadataSchema),
@@ -316,15 +317,28 @@ export function DocumentUploadForm({ condominiumId, condominiumName }: DocumentU
 
           <div className="flex flex-col gap-2">
             <Label htmlFor="document-description">Descrição (opcional)</Label>
-            <Textarea
-              id="document-description"
-              maxLength={500}
-              disabled={isBusy}
-              aria-invalid={Boolean(errors.description) || undefined}
-              aria-describedby={
-                errors.description ? "document-description-error" : "document-description-hint"
-              }
-              {...register("description")}
+            <Controller
+              control={control}
+              name="description"
+              render={({ field }) => (
+                <VoiceInput
+                  id="document-description"
+                  name={field.name}
+                  value={field.value ?? ""}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                  textareaRef={field.ref}
+                  maxLength={500}
+                  condominiumId={condominiumId}
+                  label="descrição do documento"
+                  rows={3}
+                  disabled={isBusy}
+                  aria-invalid={Boolean(errors.description) || undefined}
+                  aria-describedby={
+                    errors.description ? "document-description-error" : "document-description-hint"
+                  }
+                />
+              )}
             />
             {errors.description ? (
               <p id="document-description-error" className="text-sm text-destructive-strong">

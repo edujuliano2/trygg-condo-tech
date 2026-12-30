@@ -8,11 +8,11 @@ import { saveAnnouncementDraftAction } from "@/app/(app)/condominios/[id]/comuni
 import { ApproveAnnouncementDialog } from "@/components/announcements/approve-announcement-dialog";
 import { DeleteAnnouncementDialog } from "@/components/announcements/delete-announcement-dialog";
 import { NewVersionSheet } from "@/components/announcements/new-version-sheet";
+import { VoiceInput } from "@/components/shared/voice-input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import {
   ANNOUNCEMENT_BODY_MAX_CHARS,
   ANNOUNCEMENT_OTHER_SUBJECT_PLACEHOLDER,
@@ -240,13 +240,15 @@ export function AnnouncementEditor({
 
         <div className="flex flex-col gap-2">
           <Label htmlFor="announcement-body">Corpo do comunicado</Label>
-          <Textarea
+          <VoiceInput
             id="announcement-body"
             name="body"
             value={body}
-            onChange={(event) => setBody(event.target.value)}
+            onChange={setBody}
             rows={12}
             maxLength={ANNOUNCEMENT_BODY_MAX_CHARS}
+            condominiumId={condominiumId}
+            label="corpo do comunicado"
             disabled={isSaving}
             aria-invalid={Boolean(fieldErrors.body?.[0]) || undefined}
             aria-describedby={

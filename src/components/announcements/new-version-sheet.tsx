@@ -5,6 +5,7 @@ import { useState } from "react";
 import { RefreshCw, Sparkles } from "lucide-react";
 
 import { generateAnnouncementAction } from "@/app/(app)/condominios/[id]/comunicados/actions";
+import { VoiceInput } from "@/components/shared/voice-input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -16,7 +17,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { Textarea } from "@/components/ui/textarea";
 import { ANNOUNCEMENT_MAX_SOLICITATION_CHARS } from "@/lib/announcements/constants";
 import type { AnnouncementUsageSummary } from "@/server/announcements/types";
 
@@ -149,12 +149,14 @@ export function NewVersionSheet({
 
           <div className="flex flex-col gap-2">
             <Label htmlFor="new-version-solicitation">Solicitação</Label>
-            <Textarea
+            <VoiceInput
               id="new-version-solicitation"
               value={solicitation}
-              onChange={(event) => setSolicitation(event.target.value)}
+              onChange={setSolicitation}
               rows={6}
               maxLength={ANNOUNCEMENT_MAX_SOLICITATION_CHARS}
+              condominiumId={condominiumId}
+              label="solicitação de nova versão"
               disabled={isGenerating}
               aria-invalid={Boolean(fieldError) || undefined}
               aria-describedby="new-version-solicitation-hint new-version-solicitation-count"

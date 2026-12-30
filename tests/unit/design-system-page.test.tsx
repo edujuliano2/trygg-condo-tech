@@ -17,6 +17,7 @@ describe("página /design-system", () => {
     expect(screen.getByText("Botões")).toBeInTheDocument();
     expect(screen.getByText("Badges (selos)")).toBeInTheDocument();
     expect(screen.getByText("Formulários")).toBeInTheDocument();
+    expect(screen.getByText("Entrada por voz (VoiceInput)")).toBeInTheDocument();
     expect(screen.getByText("Alertas e estados")).toBeInTheDocument();
     expect(screen.getByText("Tabela")).toBeInTheDocument();
     expect(screen.getByText("Marca")).toBeInTheDocument();

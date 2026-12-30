@@ -7,10 +7,10 @@ import { Send, Sparkles } from "lucide-react";
 import { askAssistantQuestionAction } from "@/app/(app)/condominios/[id]/assistente/actions";
 import { ChatMessage } from "@/components/assistant/chat-message";
 import { SuggestedAction } from "@/components/assistant/suggested-action";
+import { VoiceInput } from "@/components/shared/voice-input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { ASSISTANT_MAX_QUESTION_CHARS } from "@/lib/assistant/constants";
 import type { AiUsageSummary, AssistantMessageView } from "@/server/assistant/types";
 
@@ -200,16 +200,18 @@ export function AssistantPanel({
         aria-busy={isSending}
       >
         <Label htmlFor="assistant-question">Pergunta</Label>
-        <Textarea
+        <VoiceInput
           id="assistant-question"
           name="question"
           value={question}
-          onChange={(event) => setQuestion(event.target.value)}
+          onChange={setQuestion}
           rows={3}
           maxLength={ASSISTANT_MAX_QUESTION_CHARS}
+          condominiumId={condominiumId}
+          label="pergunta do assistente"
           placeholder="Ex.: Qual o horário de funcionamento da portaria?"
           disabled={isSending}
-          aria-required="true"
+          aria-required
           aria-invalid={Boolean(error) || undefined}
           aria-describedby="assistant-question-hint assistant-question-count"
         />
