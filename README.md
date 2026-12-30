@@ -2,7 +2,7 @@
 
 Plataforma SaaS multi-tenant para síndicos profissionais administrarem múltiplos condomínios em um único ambiente, com isolamento rigoroso de dados entre organizações.
 
-## Incremento atual — Incrementos 1 (Fundação), 2 (Gestão Documental), 3 (Assistente de IA e RAG) e 4 (Gerador de Comunicados)
+## Incremento atual — Incrementos 1 (Fundação), 2 (Gestão Documental), 3 (Assistente de IA e RAG), 4 (Gerador de Comunicados) e 5 (Gerador de Atas e Tarefas)
 
 Escopo aprovado do Incremento 1 (ver `docs/product/REQUISITOS_INCREMENTO_1_FUNDACAO.md`):
 
@@ -38,7 +38,15 @@ Escopo aprovado do Incremento 4 — Gerador de Comunicados (ver `docs/product/RE
 - Banco: `announcements`/`announcement_versions` com RLS SELECT por membership/condomínio, grants apenas de leitura por coluna, escritas somente por RPCs `SECURITY DEFINER`, triggers de auditoria (`announcement.created`, `announcement.version_generated`, `announcement.edited`, `announcement.approved`, `announcement.deleted`) sem conteúdo; `ai_usage` estendido com `kind='announcement_generation'`.
 - Limites configuráveis por env: 10 gerações/hora/usuário e 100 gerações/mês/organização (defaults no código); provedor OpenAI existente (`gpt-4o-mini` + embeddings), sem fallback; falhas/timeouts preservam a solicitação e não persistem rascunho; consumo em `ai_usage` sem conteúdo.
 
-Fora do escopo: publicação/envio de comunicados (e-mail/WhatsApp/portal/SMS/push), integração WhatsApp/Evolution/n8n, anexos/imagens/áudio, white-label no conteúdo/PDF (Fase 7), DOCX, aprovação automática pela IA, ações executadas pela IA (D-24), respostas com conhecimento externo/internet, OCR/visão e indexação de XLSX/PPTX/PNG/JPG, fallback entre provedores, streaming da resposta, fine-tuning, compartilhamento de conversas, antivírus/scan de malware, atas, tarefas, white-label, portal do morador, financeiro e exclusão de condomínios.
+Fora do escopo: publicação/envio de comunicados (e-mail/WhatsApp/portal/SMS/push), integração WhatsApp/Evolution/n8n, anexos/imagens/áudio, white-label no conteúdo/PDF (Fase 7), DOCX, aprovação automática pela IA, ações executadas pela IA (D-24), respostas com conhecimento externo/internet, OCR/visão e indexação de XLSX/PPTX/PNG/JPG, fallback entre provedores, streaming da resposta, fine-tuning, compartilhamento de conversas, antivírus/scan de malware, white-label, portal do morador, financeiro e exclusão de condomínios.
+
+Escopo aprovado do Incremento 5 — Gerador de Atas e Tarefas (ver `docs/product/REQUISITOS_INCREMENTO_5_ATAS_E_TAREFAS.md` e `docs/architecture/PLANO_TECNICO_INCREMENTO_5_ATAS_E_TAREFAS.md`):
+
+- **Gerador de Atas:** formulário estruturado (tipo de reunião com “Outro” coerente, data obrigatória, hora/local opcionais, participantes, pautas ordenadas, deliberações e notas), geração por IA **sem RAG/documentos** usando somente as informações fornecidas, guardrails (não inventar participantes/votações/decisões, `[A CONFIRMAR]`/lacunas, cautela jurídica/financeira, prompt injection tratado como dado não confiável, sem aprovar/publicar), edição de título/corpo, novas versões por IA com dados pré-preenchidos, versões preservadas, aprovação **explícita** (autor/data), bloqueio de edição direta de aprovada (nova versão em rascunho), histórico por condomínio com filtros/busca/paginação, cópia e impressão/PDF somente para aprovada (condomínio + “Síndico: {nome}” + data da reunião + “Aprovada em {data}”), exclusão com confirmação e cascata.
+- **Tarefas e pendências:** CRUD manual por condomínio (título 1–150, descrição ≤2.000, prazo opcional, prioridade `low|medium|high`, status `pending|in_progress|done`, `completed_at`, `lock_version`), visões Pendentes/Atrasadas/Concluídas com contagens reais, filtro por prioridade, busca por título, ordenação (prazo/prioridade/atualização), paginação, ações Iniciar/Concluir/Reabrir, edição/exclusão com confirmação e atraso calculado com “hoje” em `America/Sao_Paulo`; **sem IA** em tarefas.
+- **Banco/segurança:** `meeting_minutes`, `meeting_minute_versions` e `tasks` com FKs compostas (`condominiums(id, organization_id)`), RLS `SELECT` por membership/condomínio, `authenticated` apenas `SELECT` por coluna, escritas somente por RPCs `SECURITY DEFINER` (`search_path = ''`), triggers de auditoria sem conteúdo (`meeting_minute.*`, `task.*`), `ai_usage` estendido com `kind='meeting_minute_generation'` (5/h/usuário e 50/mês/org; env opcional `MINUTE_*` com defaults no código); concorrência otimista em atas/tarefas (exclusão de tarefa sem lock).
+- **Navegação/painel:** **Atas e reuniões** e **Tarefas** como itens contextuais do condomínio + abas no header; 6º `StatCard` “Tarefas” no painel (pendentes + em andamento; dica com atrasadas) via leitura RLS.
+- Fora do escopo do Incremento 5: publicação/envio de atas/comunicados, assinatura digital, DOCX, WhatsApp/Evolution/n8n, white-label configurável (Fase 7), IA em tarefas, tarefas globais, responsável/assignee, anexos, comentários, subtarefas, checklist, recorrência, lembretes/notificações, calendário Google/Outlook, presença/votação/quórum estruturados, edição colaborativa em tempo real, portal do morador, financeiro e **entrada por voz (PL-14)**.
 
 ### Rotas de documentos
 
@@ -57,6 +65,17 @@ Fora do escopo: publicação/envio de comunicados (e-mail/WhatsApp/portal/SMS/pu
 - `/condominios/[id]/comunicados/novo` — solicitação em linguagem natural para geração de rascunho por IA.
 - `/condominios/[id]/comunicados/[announcementId]` — detalhe/editor/revisão, fontes consultadas, lacunas, aviso de tema sensível, aprovação explícita, nova versão por IA, exclusão e histórico de versões (`?versao=<n>`).
 - `/condominios/[id]/comunicados/[announcementId]/imprimir` — vista de impressão/PDF (somente comunicado aprovado; nome do condomínio, síndico e data).
+
+### Rotas de atas
+
+- `/condominios/[id]/atas` — histórico de atas do condomínio (busca por título, filtros tipo/status/período, paginação).
+- `/condominios/[id]/atas/nova` — formulário estruturado da reunião para geração de rascunho por IA (sem consulta a documentos).
+- `/condominios/[id]/atas/[minuteId]` — detalhe/editor/revisão, seções estruturadas, lacunas, aviso de tema sensível, aprovação explícita, nova versão por IA, exclusão e histórico de versões (`?versao=<n>`).
+- `/condominios/[id]/atas/[minuteId]/imprimir` — vista de impressão/PDF (somente ata aprovada; condomínio, síndico, data da reunião e “Aprovada em {data}”).
+
+### Rotas de tarefas
+
+- `/condominios/[id]/tarefas` — tarefas do condomínio com visões Pendentes/Atrasadas/Concluídas, filtro de prioridade, busca, ordenação, paginação, criação/edição em `Dialog`, ações Iniciar/Concluir/Reabrir e exclusão.
 
 ## Stack
 
@@ -108,6 +127,8 @@ A aplicação sobe em `http://localhost:3000`.
 | `AI_RETRIEVAL_MIN_SIMILARITY`                       | Somente servidor | Limiar de similaridade cosseno para abstenção (opcional; default 0.30; 0–1)                                                                                                                                |
 | `ANNOUNCEMENT_USER_HOURLY_LIMIT`                    | Somente servidor | Limite de gerações de comunicados por usuário/hora (opcional; default 10 — D-34)                                                                                                                           |
 | `ANNOUNCEMENT_ORG_MONTHLY_LIMIT`                    | Somente servidor | Limite de gerações de comunicados por organização/mês (opcional; default 100 — D-34)                                                                                                                       |
+| `MINUTE_USER_HOURLY_LIMIT`                          | Somente servidor | Limite de gerações de atas por usuário/hora (opcional; default 5 — D-47)                                                                                                                                   |
+| `MINUTE_ORG_MONTHLY_LIMIT`                          | Somente servidor | Limite de gerações de atas por organização/mês (opcional; default 50 — D-47)                                                                                                                               |
 
 A validação de ambiente fica em `src/lib/env.ts` (escopos cliente/servidor; mensagens citam apenas nomes de variáveis). **Nunca versione segredos reais**; `.env.local` está no `.gitignore`.
 
@@ -206,7 +227,7 @@ Diretriz vigente (`docs/decisions/ADR-008_DIRETRIZ_BANCO_DE_DADOS_VIA_MCP_SUPABA
 ## Deploy (Vercel) — somente com autorização do Product Owner
 
 - Projeto Vercel `trygg-condo-tech` linkado ao repositório GitHub (branch de produção `main`); deploy/merge/deploy em produção dependem de autorização explícita do PO.
-- Variáveis de ambiente configuradas no painel da Vercel (nomes): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `APP_URL`; opcionais: `SUPABASE_SERVICE_ROLE_KEY` (auditoria completa), `OPENAI_API_KEY` (sensitive), `OPENAI_CHAT_MODEL`, `OPENAI_EMBEDDING_MODEL`, `AI_USER_HOURLY_LIMIT`, `AI_ORG_MONTHLY_LIMIT`, `AI_RETRIEVAL_TOP_K`, `AI_RETRIEVAL_MIN_SIMILARITY`, `ANNOUNCEMENT_USER_HOURLY_LIMIT`, `ANNOUNCEMENT_ORG_MONTHLY_LIMIT` e `NEXT_PUBLIC_SENTRY_DSN`/`SENTRY_DSN` (+ `SENTRY_AUTH_TOKEN`/`SENTRY_ORG`/`SENTRY_PROJECT` para source maps). Valores não são versionados.
+- Variáveis de ambiente configuradas no painel da Vercel (nomes): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `APP_URL`; opcionais: `SUPABASE_SERVICE_ROLE_KEY` (auditoria completa), `OPENAI_API_KEY` (sensitive), `OPENAI_CHAT_MODEL`, `OPENAI_EMBEDDING_MODEL`, `AI_USER_HOURLY_LIMIT`, `AI_ORG_MONTHLY_LIMIT`, `AI_RETRIEVAL_TOP_K`, `AI_RETRIEVAL_MIN_SIMILARITY`, `ANNOUNCEMENT_USER_HOURLY_LIMIT`, `ANNOUNCEMENT_ORG_MONTHLY_LIMIT`, `MINUTE_USER_HOURLY_LIMIT`, `MINUTE_ORG_MONTHLY_LIMIT` e `NEXT_PUBLIC_SENTRY_DSN`/`SENTRY_DSN` (+ `SENTRY_AUTH_TOKEN`/`SENTRY_ORG`/`SENTRY_PROJECT` para source maps). Valores não são versionados.
 - Configuração do Supabase Auth (confirmação de e-mail, política de senha, Secure Email Change, URLs de redirect/SMTP) é feita no projeto Supabase, nunca no repositório.
 
 ## Documentação
@@ -217,6 +238,7 @@ Diretriz vigente (`docs/decisions/ADR-008_DIRETRIZ_BANCO_DE_DADOS_VIA_MCP_SUPABA
 - Requisitos do Incremento 2: `docs/product/REQUISITOS_INCREMENTO_2_GESTAO_DOCUMENTAL.md` — Plano: `docs/architecture/PLANO_TECNICO_INCREMENTO_2_GESTAO_DOCUMENTAL.md`
 - Requisitos do Incremento 3: `docs/product/REQUISITOS_INCREMENTO_3_ASSISTENTE_IA.md` — Plano: `docs/architecture/PLANO_TECNICO_INCREMENTO_3_ASSISTENTE_IA.md`
 - Requisitos do Incremento 4: `docs/product/REQUISITOS_INCREMENTO_4_GERADOR_COMUNICADOS.md` — Plano: `docs/architecture/PLANO_TECNICO_INCREMENTO_4_GERADOR_COMUNICADOS.md`
-- ADRs: `docs/decisions/ADR-001...` a `ADR-017...`
+- Requisitos do Incremento 5: `docs/product/REQUISITOS_INCREMENTO_5_ATAS_E_TAREFAS.md` — Plano: `docs/architecture/PLANO_TECNICO_INCREMENTO_5_ATAS_E_TAREFAS.md`
+- ADRs: `docs/decisions/ADR-001...` a `ADR-019...`
 - Aprovações: `workspace/approvals/`
 - Relatórios de entrega e homologação: `workspace/reports/`
