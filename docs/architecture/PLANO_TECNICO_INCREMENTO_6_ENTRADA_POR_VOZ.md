@@ -1,10 +1,10 @@
 # Plano Técnico — Incremento 6: Entrada por Voz (Ditado) em Campos de Texto
 
 **Produto:** Síndico Assistente IA — Trygg Condo Tech
-**Versão do plano:** 1.0 **PROPOSTO** — aguardando validação do Product Owner
+**Versão do plano:** 1.0 **APROVADO pelo Product Owner em 30/12/2026** — ver `workspace/approvals/APROVACAO_PLANO_TECNICO_INCREMENTO_6_v1.0.md`
 **Data:** 30/12/2026
 **Autoria:** Engineer
-**Status:** 📝 **PROPOSTO / PLANNED** — **nenhuma implementação, migration/DDL, instalação de dependência ou alteração de banco/produção foi executada**. A implementação somente inicia após validação explícita do Product Owner (PRD §15; `engineer.md` §3–§4 Etapa 2).
+**Status:** ✅ **APROVADO** (implementação E1–E3 e publicação em produção via Vercel autorizadas em 30/12/2026) — status de execução das entregas na §11/§13. A versão submetida ao PO (30/12/2026) foi elaborada sem implementação, migration/DDL, instalação de dependência ou alteração de banco/produção.
 
 ### Fontes consultadas
 
@@ -399,3 +399,4 @@ Cada entrega terá commits/PR próprio, relatório e deploy somente após autori
 | Versão | Data | Autor | Descrição |
 |---|---|---|---|
 | 1.0 (PROPOSTO) | 30/12/2026 | Engineer | Planejamento técnico do Incremento 6 (Entrada por Voz / PL-14) elaborado a partir dos requisitos v1.0 APPROVED (D-62 a D-70) e de verificações read-only via MCP `supabase-condo` (26 migrations, `ai_usage`, RPCs de limite) e inspeção do SDK OpenAI. Inclui arquitetura de captura/endpoint/provedor, extensão aditiva de `ai_usage`/RPCs de limites em minutos, contrato do endpoint, componente `VoiceInput`/consentimento, integração nos campos elegíveis, privacidade/LGPD, matriz T6, riscos/V6 e sequência E1–E3. Nenhuma implementação/DDL/dependência executada. |
+| 1.0 (APROVADO) | 30/12/2026 | Product Owner | Plano técnico v1.0 APROVADO; ADR-020 APROVADA; V6-01 a V6-11 aprovados conforme recomendação; implementação E1–E3 e publicação em produção via Vercel autorizadas (registro em `workspace/approvals/APROVACAO_PLANO_TECNICO_INCREMENTO_6_v1.0.md`). |

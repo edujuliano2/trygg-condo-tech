@@ -1,6 +1,6 @@
 # ADR-020 — Entrada por voz (ditado): captura no navegador, endpoint de transcrição, provedor/modelo OpenAI, limites/consumo em `ai_usage` e privacidade/não retenção
 
-**Status:** 📝 **PROPOSTO — aguardando validação do Product Owner** (nenhuma DDL/implementação executada; ver `docs/architecture/PLANO_TECNICO_INCREMENTO_6_ENTRADA_POR_VOZ.md` v1.0 PROPOSTO)
+**Status:** ✅ **APROVADO** pelo Product Owner em 30/12/2026 — ver `workspace/approvals/APROVACAO_PLANO_TECNICO_INCREMENTO_6_v1.0.md` (implementação E1–E3 e publicação em produção via Vercel autorizadas)
 **Data:** 30/12/2026
 **Incremento:** 6 — Entrada por Voz (Ditado) — PL-14
 **Decisores:** Engineer (proposta); validação: Product Owner
