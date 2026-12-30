@@ -59,7 +59,9 @@ export function ResetPasswordForm() {
   return (
     <Card className="shadow-md">
       <CardHeader className="gap-2">
-        <CardTitle className="text-xl">Redefinir senha</CardTitle>
+        <CardTitle as="h1" className="text-xl">
+          Redefinir senha
+        </CardTitle>
         <CardDescription>Escolha uma nova senha para sua conta.</CardDescription>
       </CardHeader>
       <form noValidate onSubmit={handleSubmit(onSubmit)}>

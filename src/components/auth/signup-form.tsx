@@ -76,7 +76,9 @@ export function SignUpForm() {
   return (
     <Card className="shadow-md">
       <CardHeader className="gap-2">
-        <CardTitle className="text-xl">Criar conta</CardTitle>
+        <CardTitle as="h1" className="text-xl">
+          Criar conta
+        </CardTitle>
         <CardDescription>
           Cadastre-se como síndico. Sua organização inicial será criada automaticamente.
         </CardDescription>

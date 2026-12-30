@@ -26,7 +26,7 @@ export function SectionCard({
     <Card className={cn("gap-5", className)} data-slot="section-card">
       <div className="flex flex-wrap items-start justify-between gap-3 px-6">
         <div className="flex min-w-0 flex-col gap-1.5">
-          <CardTitle>{title}</CardTitle>
+          <CardTitle as="h2">{title}</CardTitle>
           {description ? <CardDescription>{description}</CardDescription> : null}
         </div>
         {action ? <div className="flex shrink-0 items-center gap-2">{action}</div> : null}

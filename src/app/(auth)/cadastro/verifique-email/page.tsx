@@ -24,7 +24,9 @@ export default function VerifyEmailPage() {
           <div className="flex size-11 items-center justify-center rounded-full bg-muted text-copper">
             <MailCheck className="size-5" aria-hidden="true" />
           </div>
-          <CardTitle className="text-xl">Verifique seu e-mail</CardTitle>
+          <CardTitle as="h1" className="text-xl">
+            Verifique seu e-mail
+          </CardTitle>
           <CardDescription>
             Enviamos um link de confirmação para o endereço informado no cadastro.
           </CardDescription>

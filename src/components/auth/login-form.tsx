@@ -66,7 +66,9 @@ export function LoginForm({ nextPath }: LoginFormProps) {
   return (
     <Card className="shadow-md">
       <CardHeader className="gap-2">
-        <CardTitle className="text-xl">Entrar</CardTitle>
+        <CardTitle as="h1" className="text-xl">
+          Entrar
+        </CardTitle>
         <CardDescription>Acesse sua conta para administrar seus condomínios.</CardDescription>
       </CardHeader>
       <form noValidate onSubmit={handleSubmit(onSubmit)}>

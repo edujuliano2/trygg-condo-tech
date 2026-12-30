@@ -48,7 +48,9 @@ export default async function ResetPasswordPage({ searchParams }: ResetPasswordP
             <div className="flex size-11 items-center justify-center rounded-full bg-destructive/10 text-destructive-strong">
               <AlertTriangle className="size-5" aria-hidden="true" />
             </div>
-            <CardTitle className="text-xl">Link inválido ou expirado</CardTitle>
+            <CardTitle as="h1" className="text-xl">
+              Link inválido ou expirado
+            </CardTitle>
             <CardDescription>O link de recuperação de senha é inválido ou expirou.</CardDescription>
           </CardHeader>
           <CardContent className="text-sm text-muted-foreground">
