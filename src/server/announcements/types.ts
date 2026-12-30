@@ -104,6 +104,18 @@ export interface ParsedGenerationResult {
   usedIndexes: number[];
 }
 
+export interface AnnouncementActionState {
+  ok: boolean;
+  message?: string;
+  formError?: string;
+  fieldErrors?: Record<string, string[]>;
+  conflict?: boolean;
+  announcementId?: string;
+  versionNumber?: number;
+  lockVersion?: number;
+  currentLockVersion?: number;
+}
+
 export type AnnouncementErrorCode =
   | "AI_NOT_CONFIGURED"
   | "AI_USAGE_LIMIT_EXCEEDED"
