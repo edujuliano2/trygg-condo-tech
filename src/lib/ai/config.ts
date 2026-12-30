@@ -27,6 +27,9 @@ export const AI_MAX_RETRIES = 1;
 export const AI_RETRY_DELAY_MS = 250;
 export const AI_CHAT_MAX_OUTPUT_TOKENS = 900;
 export const AI_CHAT_TEMPERATURE = 0.2;
+export const ANNOUNCEMENT_DEFAULT_USER_HOURLY_LIMIT = 10;
+export const ANNOUNCEMENT_DEFAULT_ORG_MONTHLY_LIMIT = 100;
+export const ANNOUNCEMENT_CHAT_MAX_OUTPUT_TOKENS = 3000;
 
 export interface AiConfig {
   configured: boolean;
@@ -49,5 +52,29 @@ export function getAiConfig(): AiConfig {
     orgMonthlyLimit: env.AI_ORG_MONTHLY_LIMIT ?? AI_DEFAULT_ORG_MONTHLY_LIMIT,
     retrievalTopK: env.AI_RETRIEVAL_TOP_K ?? AI_DEFAULT_RETRIEVAL_TOP_K,
     minSimilarity: env.AI_RETRIEVAL_MIN_SIMILARITY ?? AI_DEFAULT_MIN_SIMILARITY,
+  };
+}
+
+export interface AnnouncementAiConfig {
+  userHourlyLimit: number;
+  orgMonthlyLimit: number;
+  retrievalTopK: number;
+  minSimilarity: number;
+  chatModel: string;
+  embeddingModel: string;
+  maxOutputTokens: number;
+}
+
+export function getAnnouncementAiConfig(): AnnouncementAiConfig {
+  const env = getServerEnv();
+
+  return {
+    userHourlyLimit: env.ANNOUNCEMENT_USER_HOURLY_LIMIT ?? ANNOUNCEMENT_DEFAULT_USER_HOURLY_LIMIT,
+    orgMonthlyLimit: env.ANNOUNCEMENT_ORG_MONTHLY_LIMIT ?? ANNOUNCEMENT_DEFAULT_ORG_MONTHLY_LIMIT,
+    retrievalTopK: env.AI_RETRIEVAL_TOP_K ?? AI_DEFAULT_RETRIEVAL_TOP_K,
+    minSimilarity: env.AI_RETRIEVAL_MIN_SIMILARITY ?? AI_DEFAULT_MIN_SIMILARITY,
+    chatModel: env.OPENAI_CHAT_MODEL ?? AI_DEFAULT_CHAT_MODEL,
+    embeddingModel: env.OPENAI_EMBEDDING_MODEL ?? AI_DEFAULT_EMBEDDING_MODEL,
+    maxOutputTokens: ANNOUNCEMENT_CHAT_MAX_OUTPUT_TOKENS,
   };
 }

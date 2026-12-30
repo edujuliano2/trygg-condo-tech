@@ -77,6 +77,9 @@ const serverEnvSchema = clientEnvSchema.extend({
   AI_ORG_MONTHLY_LIMIT: optionalPositiveInt,
   AI_RETRIEVAL_TOP_K: optionalPositiveInt,
   AI_RETRIEVAL_MIN_SIMILARITY: optionalUnitInterval,
+  // Incremento 4 - limites de geração de comunicados (defaults no código)
+  ANNOUNCEMENT_USER_HOURLY_LIMIT: optionalPositiveInt,
+  ANNOUNCEMENT_ORG_MONTHLY_LIMIT: optionalPositiveInt,
 });
 
 export type ClientEnv = z.infer<typeof clientEnvSchema>;
@@ -152,6 +155,8 @@ export function getServerEnv(): ServerEnv {
       AI_ORG_MONTHLY_LIMIT: process.env.AI_ORG_MONTHLY_LIMIT,
       AI_RETRIEVAL_TOP_K: process.env.AI_RETRIEVAL_TOP_K,
       AI_RETRIEVAL_MIN_SIMILARITY: process.env.AI_RETRIEVAL_MIN_SIMILARITY,
+      ANNOUNCEMENT_USER_HOURLY_LIMIT: process.env.ANNOUNCEMENT_USER_HOURLY_LIMIT,
+      ANNOUNCEMENT_ORG_MONTHLY_LIMIT: process.env.ANNOUNCEMENT_ORG_MONTHLY_LIMIT,
     });
   }
 
