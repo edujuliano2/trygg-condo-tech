@@ -42,6 +42,8 @@ export interface AiChatInput {
   system: string;
   history: AiChatTurn[];
   question: string;
+  maxOutputTokens?: number;
+  temperature?: number;
 }
 
 export interface AiChatResult {

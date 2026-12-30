@@ -25,6 +25,11 @@ export const AUDIT_ACTIONS = {
   AI_ANSWER_ABSTAINED: "ai.answer_abstained",
   AI_PROVIDER_FAILED: "ai.provider_failed",
   AI_USAGE_LIMIT_EXCEEDED: "ai.usage_limit_exceeded",
+  ANNOUNCEMENT_CREATED: "announcement.created",
+  ANNOUNCEMENT_VERSION_GENERATED: "announcement.version_generated",
+  ANNOUNCEMENT_EDITED: "announcement.edited",
+  ANNOUNCEMENT_APPROVED: "announcement.approved",
+  ANNOUNCEMENT_DELETED: "announcement.deleted",
   SECURITY_ACCESS_DENIED: "security.access_denied",
   SECURITY_ROLE_DENIED: "security.role_denied",
 } as const;

@@ -166,8 +166,8 @@ export function createOpenAiProvider(options: OpenAiProviderOptions): AiProvider
         const response = await client.chat.completions.create(
           {
             model: options.chatModel,
-            temperature: AI_CHAT_TEMPERATURE,
-            max_completion_tokens: AI_CHAT_MAX_OUTPUT_TOKENS,
+            temperature: input.temperature ?? AI_CHAT_TEMPERATURE,
+            max_completion_tokens: input.maxOutputTokens ?? AI_CHAT_MAX_OUTPUT_TOKENS,
             messages: [
               { role: "system", content: input.system },
               ...input.history.map((turn) => ({ role: turn.role, content: turn.content })),
