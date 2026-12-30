@@ -4,6 +4,7 @@ import {
   Building2,
   CheckCircle2,
   ChevronRight,
+  ClipboardList,
   FileText,
   Megaphone,
   Plus,
@@ -29,8 +30,10 @@ import { listCondominiums, type CondominiumListItem } from "@/server/condominium
 import {
   getOrganizationAnnouncementsOverview,
   getOrganizationDocumentsOverview,
+  getOrganizationTasksOverview,
   type AnnouncementStatusSummary,
   type OrganizationDocumentsOverview,
+  type TaskStatusSummary,
 } from "@/server/dashboard/service";
 
 export const metadata: Metadata = {
@@ -50,6 +53,14 @@ const EMPTY_OVERVIEW: OrganizationDocumentsOverview = {
 
 const EMPTY_ANNOUNCEMENTS: AnnouncementStatusSummary = { total: 0, approved: 0, draft: 0 };
 
+const EMPTY_TASKS: TaskStatusSummary = {
+  total: 0,
+  pending: 0,
+  inProgress: 0,
+  overdue: 0,
+  done: 0,
+};
+
 export default async function DashboardPage() {
   const context = await getAuthContext("/painel");
   const roleLabel = context.role === "owner" ? "Administrador" : "Usuário";
@@ -57,6 +68,7 @@ export default async function DashboardPage() {
   let condominiums: CondominiumListItem[] = [];
   let overview: OrganizationDocumentsOverview = EMPTY_OVERVIEW;
   let announcementsOverview: AnnouncementStatusSummary = EMPTY_ANNOUNCEMENTS;
+  let tasksOverview: TaskStatusSummary = EMPTY_TASKS;
   let aiUsage: AiUsageSummary | null = null;
   let aiConfig = { userHourlyLimit: 20, orgMonthlyLimit: 300 };
   let loadFailed = false;
@@ -66,6 +78,7 @@ export default async function DashboardPage() {
     condominiums = await listCondominiums(supabase, context.organization.id);
     overview = await getOrganizationDocumentsOverview(supabase);
     announcementsOverview = await getOrganizationAnnouncementsOverview(supabase);
+    tasksOverview = await getOrganizationTasksOverview(supabase);
     const config = getAiConfig();
     aiConfig = {
       userHourlyLimit: config.userHourlyLimit,
@@ -135,7 +148,7 @@ export default async function DashboardPage() {
     <main className="flex flex-col gap-8">
       {header}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
         <StatCard
           label="Condomínios"
           value={condominiums.length}
@@ -170,6 +183,18 @@ export default async function DashboardPage() {
             announcementsOverview.total > 0
               ? `${announcementsOverview.approved} aprovado(s) · ${announcementsOverview.draft} rascunho(s)`
               : "Nenhum comunicado ainda"
+          }
+        />
+        <StatCard
+          label="Tarefas"
+          value={tasksOverview.pending + tasksOverview.inProgress}
+          icon={<ClipboardList />}
+          hint={
+            tasksOverview.pending + tasksOverview.inProgress > 0
+              ? tasksOverview.overdue > 0
+                ? `${tasksOverview.overdue} atrasada(s)`
+                : "Sem atrasos"
+              : "Nenhuma pendente"
           }
         />
         <StatCard
