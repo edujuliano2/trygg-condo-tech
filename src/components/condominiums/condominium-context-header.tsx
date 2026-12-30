@@ -2,7 +2,8 @@ import Link from "next/link";
 
 import { cn } from "@/lib/utils";
 
-type CondominiumSection = "overview" | "documents" | "announcements" | "minutes" | "assistant";
+type CondominiumSection =
+  "overview" | "documents" | "announcements" | "minutes" | "tasks" | "assistant";
 
 interface CondominiumContextHeaderProps {
   condominiumId: string;
@@ -16,6 +17,7 @@ const TABS: Array<{ key: CondominiumSection; label: string; path: string }> = [
   { key: "documents", label: "Documentos", path: "/documentos" },
   { key: "announcements", label: "Comunicados", path: "/comunicados" },
   { key: "minutes", label: "Atas e reuniões", path: "/atas" },
+  { key: "tasks", label: "Tarefas", path: "/tarefas" },
   { key: "assistant", label: "Assistente IA", path: "/assistente" },
 ];
 

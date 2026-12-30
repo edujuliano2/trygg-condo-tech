@@ -20,6 +20,21 @@ export const MINUTE_MEETING_TYPE_LABELS: Record<MinuteMeetingType, string> = {
   outro: "Outro",
 };
 
+export function getMinuteMeetingTypeLabel(
+  type: MinuteMeetingType | string | null | undefined,
+  other?: string | null,
+): string {
+  if (type === "outro" && other && other.trim().length > 0) {
+    return other.trim();
+  }
+
+  if (type && type in MINUTE_MEETING_TYPE_LABELS) {
+    return MINUTE_MEETING_TYPE_LABELS[type as MinuteMeetingType];
+  }
+
+  return "Outro";
+}
+
 export const MINUTE_MEETING_TYPE_OTHER_MAX_CHARS = 80;
 export const MINUTE_TITLE_MIN_CHARS = 1;
 export const MINUTE_TITLE_MAX_CHARS = 150;
