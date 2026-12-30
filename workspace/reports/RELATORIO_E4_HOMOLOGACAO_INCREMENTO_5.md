@@ -2,7 +2,7 @@
 
 **Data:** 30/12/2026
 **Responsável:** Engineer
-**Status:** ✅ **TESTED** (homologação local/SQL) — publicação em produção via Vercel e validações HTTP registradas na seção 8
+**Status:** ✅ **TESTED** — homologação local/SQL, publicação em produção via Vercel **READY** e validações HTTP registradas na seção 8
 **Referências:** `docs/product/REQUISITOS_INCREMENTO_5_ATAS_E_TAREFAS.md` v1.0 (APPROVED); `docs/architecture/PLANO_TECNICO_INCREMENTO_5_ATAS_E_TAREFAS.md` v1.0 (APROVADO); ADR-018/ADR-019 (APROVADAS); `workspace/approvals/APROVACAO_PLANO_TECNICO_INCREMENTO_5_v1.0.md`; ADR-008/ADR-009/ADR-013/ADR-015
 
 ## 1. Resumo das entregas
@@ -12,7 +12,7 @@
 | **E1** | #36 | **TESTED** | 5 migrations via MCP (`meeting_minutes`, `meeting_minute_versions`, `tasks`, enums, `ai_usage kind='meeting_minute_generation'`), 13 RPCs `SECURITY DEFINER`, RLS/grants por coluna, triggers de auditoria sem conteúdo; domínio/guardrails/parser/serviço de atas sem RAG e serviço de tarefas sem IA; matriz T5 em rollback. |
 | **E2** | #37 | **TESTED** | Server Actions de atas; `/atas/nova` (formulário estruturado com listas dinâmicas acessíveis); `/atas/[minuteId]` (editor, seções estruturadas, lacunas/avisos, nova versão em Sheet, exclusão, conflito, versões); aba **Atas e reuniões** no header. |
 | **E3** | #38 | **TESTED** | `/atas` (histórico/filtros/paginação), aprovação explícita, cópia, `/atas/[minuteId]/imprimir` somente aprovada, revisão de aprovada; `/tarefas` (visões/contadores/filtros/busca/ordenação/paginação, criar/editar, iniciar/concluir/reabrir, excluir, atraso sinalizado); navegação contextual **Atas e reuniões** e **Tarefas** + abas no header. |
-| **E4** | (este PR) | **IN_PROGRESS** (deploy em seguida) | 6º `StatCard` “Tarefas” no painel via RLS, avaliação determinística de atas, README/`.env.example`, validação SQL E4 em rollback, `get_advisors`, suíte completa e relatório consolidado; deploy Vercel/validações de produção na sequência. |
+| **E4** | #39 | **TESTED** | 6º `StatCard` “Tarefas” no painel via RLS, avaliação determinística de atas, README/`.env.example`, validação SQL E4 em rollback, `get_advisors`, suíte completa, relatório consolidado e deploy de produção Vercel `READY`. |
 
 ## 2. Banco de dados (26 migrations; 5 novas na E1)
 
@@ -76,7 +76,12 @@
 - **Demais itens do parking lot:** PL-01 Sentry, PL-02/03 CI/E2E, PL-08 introspecção MCP, etc. permanecem.
 - Nenhum item fora do escopo D-42 a D-61 foi implementado (sem publicação/envio, assinatura digital, DOCX, WhatsApp/n8n, white-label, IA em tarefas, tarefas globais, assignee/anexos/comentários/recorrência/notificações, presença/votação/quórum estruturados, edição colaborativa, portal do morador, financeiro).
 
-## 8. Publicação em produção (Vercel)
+## 8. Publicação em produção (Vercel) — realizada
 
-- **Deploy:** a ser registrado após o merge/deploy automático da `main` (projeto `trygg-condo-tech`, `prj_AeOheOlbXigUspkwJVwrITY0ezno`, team `team_cOUqUxvEKrO1LF3hGripTWjm`), com validação de estado `READY`, rotas públicas/protegidas, headers de segurança e ausência de erros de build.
-- **Nota:** seção atualizada após a publicação e validações HTTP reais (ver histórico do PR documental de homologação).
+- **Projeto:** `trygg-condo-tech` (`prj_AeOheOlbXigUspkwJVwrITY0ezno`, team `team_cOUqUxvEKrO1LF3hGripTWjm`, slug `ejulian`); deploy automático da `main` após merge do PR #39 (commit `f1f367411d4b117fe9c11ed801039719c320e0ba`).
+- **Deploy:** `dpl_2iFmbXUYFpVCnfPTWUDbuxrt33CF` — estado **READY** (build concluído sem erros), URL de produção `https://trygg-condo-tech.vercel.app` (aliases `trygg-condo-tech.vercel.app`, `trygg-condo-tech-ejulian.vercel.app`, `trygg-condo-tech-git-main-ejulian.vercel.app`).
+- **Validações HTTP reais (30/12/2026):**
+  - **Públicas 200:** `/` (200), `/login` (200), `/cadastro` (200), `/icon.svg` (200).
+  - **Protegidas 307 → login (sem vazar dados):** `/painel`, `/perfil`, `/condominios`, `/design-system`, `/condominios/<uuid>/documentos`, `/condominios/<uuid>/assistente`, `/condominios/<uuid>/comunicados`, `/condominios/<uuid>/atas`, `/condominios/<uuid>/atas/nova`, `/condominios/<uuid>/tarefas` — todas retornam `307` com `Location: /login?next=...`.
+  - **Headers de segurança presentes** (pública e protegida): `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()`, `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`; sem `X-Powered-By`.
+- **Banco após homologação:** 26 migrations; `meeting_minutes=0`, `meeting_minute_versions=0`, `tasks=0`, `ai_usage kind=meeting_minute_generation=0`, `audit_logs meeting_minute.*/task.*=0`; 1 usuário/1 organização/1 condomínio preservados; nenhuma DDL/DML persistente de teste.
