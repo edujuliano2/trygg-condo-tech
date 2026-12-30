@@ -5,11 +5,11 @@ import { useState } from "react";
 import { Save } from "lucide-react";
 
 import { createTaskAction, updateTaskAction } from "@/app/(app)/condominios/[id]/tarefas/actions";
+import { VoiceInput } from "@/components/shared/voice-input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import {
   TASK_DESCRIPTION_MAX_CHARS,
   TASK_PRIORITY_LABELS,
@@ -191,12 +191,14 @@ export function TaskForm({ condominiumId, task, onSuccess, onCancel, submitLabel
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="task-description">Descrição (opcional)</Label>
-        <Textarea
+        <VoiceInput
           id="task-description"
           value={description}
-          onChange={(event) => setDescription(event.target.value)}
+          onChange={setDescription}
           rows={3}
           maxLength={TASK_DESCRIPTION_MAX_CHARS}
+          condominiumId={condominiumId}
+          label="descrição da tarefa"
           disabled={isSaving}
           aria-invalid={Boolean(errorFor("description")) || undefined}
           aria-describedby={

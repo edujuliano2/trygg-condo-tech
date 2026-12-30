@@ -5,11 +5,11 @@ import { useState } from "react";
 import { ArrowDown, ArrowUp, Plus, Sparkles, Trash2 } from "lucide-react";
 
 import { generateMinuteAction } from "@/app/(app)/condominios/[id]/atas/actions";
+import { VoiceInput } from "@/components/shared/voice-input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import {
   MINUTE_AGENDA_ITEM_MAX_CHARS,
   MINUTE_BODY_MAX_CHARS,
@@ -721,12 +721,14 @@ export function MinuteForm({
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="minute-deliberations">Deliberações / decisões (opcional)</Label>
-        <Textarea
+        <VoiceInput
           id="minute-deliberations"
           value={deliberations}
-          onChange={(event) => setDeliberations(event.target.value)}
+          onChange={setDeliberations}
           rows={4}
           maxLength={MINUTE_DELIBERATIONS_MAX_CHARS}
+          condominiumId={condominiumId}
+          label="deliberações da ata"
           disabled={isGenerating}
           placeholder="Ex.: Orçamento aprovado por unanimidade; contratação da manutenção aprovada."
           aria-invalid={Boolean(errorFor("deliberations")) || undefined}
@@ -758,12 +760,14 @@ export function MinuteForm({
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="minute-notes">Notas / informações da reunião (opcional)</Label>
-        <Textarea
+        <VoiceInput
           id="minute-notes"
           value={notes}
-          onChange={(event) => setNotes(event.target.value)}
+          onChange={setNotes}
           rows={4}
           maxLength={MINUTE_NOTES_MAX_CHARS}
+          condominiumId={condominiumId}
+          label="notas da reunião"
           disabled={isGenerating}
           placeholder="Ex.: Informações relevantes discutidas, pendências apontadas, contexto da reunião."
           aria-invalid={Boolean(errorFor("notes")) || undefined}

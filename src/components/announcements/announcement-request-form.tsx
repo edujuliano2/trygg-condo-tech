@@ -5,10 +5,10 @@ import { useState } from "react";
 import { Sparkles } from "lucide-react";
 
 import { generateAnnouncementAction } from "@/app/(app)/condominios/[id]/comunicados/actions";
+import { VoiceInput } from "@/components/shared/voice-input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { ANNOUNCEMENT_MAX_SOLICITATION_CHARS } from "@/lib/announcements/constants";
 import type { AnnouncementUsageSummary } from "@/server/announcements/types";
 
@@ -126,16 +126,18 @@ export function AnnouncementRequestForm({
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="announcement-solicitation">Solicitação do comunicado</Label>
-        <Textarea
+        <VoiceInput
           id="announcement-solicitation"
           name="solicitation"
           value={solicitation}
-          onChange={(event) => setSolicitation(event.target.value)}
+          onChange={setSolicitation}
           rows={6}
           maxLength={ANNOUNCEMENT_MAX_SOLICITATION_CHARS}
+          condominiumId={condominiumId}
+          label="solicitação do comunicado"
           placeholder="Ex.: Avisar os moradores sobre a manutenção preventiva do elevador social na próxima semana, informando data e horário."
           disabled={isGenerating}
-          aria-required="true"
+          aria-required
           aria-invalid={Boolean(fieldError) || undefined}
           aria-describedby="announcement-solicitation-hint announcement-solicitation-count"
         />

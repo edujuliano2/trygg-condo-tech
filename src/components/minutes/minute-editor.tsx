@@ -8,11 +8,11 @@ import { saveMinuteDraftAction } from "@/app/(app)/condominios/[id]/atas/actions
 import { ApproveMinuteDialog } from "@/components/minutes/approve-minute-dialog";
 import { DeleteMinuteDialog } from "@/components/minutes/delete-minute-dialog";
 import { NewMinuteVersionSheet } from "@/components/minutes/new-minute-version-sheet";
+import { VoiceInput } from "@/components/shared/voice-input";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { MINUTE_BODY_MAX_CHARS, MINUTE_TITLE_MAX_CHARS } from "@/lib/minutes/constants";
 import type { MinuteStructuredInput, MinuteUsageSummary } from "@/server/minutes/types";
 
@@ -153,13 +153,15 @@ export function MinuteEditor({
 
         <div className="flex flex-col gap-2">
           <Label htmlFor="minute-body">Corpo da ata</Label>
-          <Textarea
+          <VoiceInput
             id="minute-body"
             name="body"
             value={body}
-            onChange={(event) => setBody(event.target.value)}
+            onChange={setBody}
             rows={14}
             maxLength={MINUTE_BODY_MAX_CHARS}
+            condominiumId={condominiumId}
+            label="corpo da ata"
             disabled={isSaving}
             aria-invalid={Boolean(fieldErrors.body?.[0]) || undefined}
             aria-describedby={

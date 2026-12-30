@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { FormField } from "@/components/shared/form-field";
 import { StatCard } from "@/components/shared/stat-card";
+import { VoiceInputDemo } from "@/components/shared/voice-input-demo";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -252,6 +253,13 @@ export default function DesignSystemPage() {
             <Textarea rows={3} placeholder="Até 500 caracteres" />
           </FormField>
         </div>
+      </SectionCard>
+
+      <SectionCard
+        title="Entrada por voz (VoiceInput)"
+        description="Componente reutilizável de ditado integrado ao Textarea: consentimento no primeiro uso por navegador, gravação com limite de 2 minutos, transcrição pt-BR e inserção editável no campo (sem envio automático)."
+      >
+        <VoiceInputDemo />
       </SectionCard>
 
       <SectionCard
