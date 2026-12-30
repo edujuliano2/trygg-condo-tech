@@ -6,7 +6,7 @@
 **Versão deste documento:** 0.1 — rascunho para validação
 **Data:** 28/12/2026
 **Responsável:** Product Manager
-**Status:** ⚠️ **NÃO APROVADO** — aguardando validação do Product Owner
+**Status:** ⛔ **SUBSTITUÍDO** — rascunho consolidado e aprovado em `docs/product/REQUISITOS_INCREMENTO_4_GERADOR_COMUNICADOS.md` v1.0 (APPROVED em 30/12/2026; decisões D-25 a D-41). Este arquivo é mantido apenas como histórico das perguntas Q-01 a Q-27.
 
 > **Escopo deste detalhamento:** todo o conteúdo abaixo foi derivado exclusivamente do PRD oficial do Síndico Assistente IA. Nenhum requisito, regra, critério de aceite ou prioridade aqui descrito está aprovado. O que o PRD não especifica foi registrado como pergunta objetiva ao Product Owner (Q-xx) e **não** foi convertido em decisão ou requisito. Nenhum código foi escrito e nenhum arquivo da aplicação foi alterado.
 
