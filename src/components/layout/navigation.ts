@@ -77,6 +77,8 @@ export function isNavHrefActive(pathname: string | null | undefined, href: strin
 export function buildNavigationSections(condominiumId: string | null): NavSection[] {
   const documentsHref = condominiumId ? `/condominios/${condominiumId}/documentos` : undefined;
   const announcementsHref = condominiumId ? `/condominios/${condominiumId}/comunicados` : undefined;
+  const minutesHref = condominiumId ? `/condominios/${condominiumId}/atas` : undefined;
+  const tasksHref = condominiumId ? `/condominios/${condominiumId}/tarefas` : undefined;
   const assistantHref = condominiumId ? `/condominios/${condominiumId}/assistente` : undefined;
 
   return [
@@ -121,7 +123,8 @@ export function buildNavigationSections(condominiumId: string | null): NavSectio
           key: "tasks",
           label: "Tarefas",
           icon: ClipboardList,
-          state: "soon",
+          href: tasksHref,
+          state: tasksHref ? "link" : "disabled-context",
         },
         {
           key: "announcements",
@@ -134,7 +137,8 @@ export function buildNavigationSections(condominiumId: string | null): NavSectio
           key: "minutes",
           label: "Atas e reuniões",
           icon: BookOpen,
-          state: "soon",
+          href: minutesHref,
+          state: minutesHref ? "link" : "disabled-context",
         },
         {
           key: "risks",

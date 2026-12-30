@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Save } from "lucide-react";
 
 import { saveMinuteDraftAction } from "@/app/(app)/condominios/[id]/atas/actions";
+import { ApproveMinuteDialog } from "@/components/minutes/approve-minute-dialog";
 import { DeleteMinuteDialog } from "@/components/minutes/delete-minute-dialog";
 import { NewMinuteVersionSheet } from "@/components/minutes/new-minute-version-sheet";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -195,6 +196,12 @@ export function MinuteEditor({
             expectedLockVersion={lockVersion}
             initialMeeting={initialMeeting}
             usage={usage}
+          />
+          <ApproveMinuteDialog
+            condominiumId={condominiumId}
+            minuteId={minuteId}
+            expectedLockVersion={lockVersion}
+            minuteTitle={title.trim() || initialTitle}
           />
           <DeleteMinuteDialog
             condominiumId={condominiumId}

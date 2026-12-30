@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Info } from "lucide-react";
 
 import { CondominiumContextHeader } from "@/components/condominiums/condominium-context-header";
+import { MinuteApprovedActions } from "@/components/minutes/minute-approved-actions";
 import { MinuteEditor } from "@/components/minutes/minute-editor";
 import { MinuteGaps } from "@/components/minutes/minute-gaps";
 import { MinuteSectionsView } from "@/components/minutes/minute-sections-view";
@@ -15,7 +16,7 @@ import { SectionCard } from "@/components/shared/section-card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { getMinuteAiConfig } from "@/lib/ai/config";
-import { MINUTE_MEETING_TYPE_LABELS, MINUTE_ORIGIN_LABELS } from "@/lib/minutes/constants";
+import { MINUTE_ORIGIN_LABELS, getMinuteMeetingTypeLabel } from "@/lib/minutes/constants";
 import { formatDateOnlyPtBr } from "@/lib/validation/date-only";
 import { formatDateTimePtBr } from "@/lib/format";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -132,10 +133,10 @@ export default async function MinuteDetailsPage({ params, searchParams }: Minute
     notes: minute.notes,
   };
   const meetingForEditor = minuteInputFromVersion(currentVersion, minute) ?? meetingForForm;
-  const typeLabel =
-    meetingForForm.meetingType === "outro" && meetingForForm.meetingTypeOther
-      ? meetingForForm.meetingTypeOther
-      : MINUTE_MEETING_TYPE_LABELS[meetingForForm.meetingType];
+  const typeLabel = getMinuteMeetingTypeLabel(
+    meetingForForm.meetingType,
+    meetingForForm.meetingTypeOther,
+  );
   const participantsLabel =
     meetingForForm.participants.length > 0
       ? meetingForForm.participants
@@ -173,7 +174,7 @@ export default async function MinuteDetailsPage({ params, searchParams }: Minute
           <MinuteStatusBadge status={minute.status} />
           {isViewingCurrent ? (
             <Button asChild variant="outline" className="h-11 sm:h-10">
-              <Link href={`/condominios/${condominiumId}`}>Voltar ao condomínio</Link>
+              <Link href={`/condominios/${condominiumId}/atas`}>Voltar para atas</Link>
             </Button>
           ) : (
             <Button asChild variant="outline" className="h-11 sm:h-10">
@@ -254,11 +255,19 @@ export default async function MinuteDetailsPage({ params, searchParams }: Minute
               description="Visualização do conteúdo aprovado. As versões anteriores são preservadas para consulta."
             >
               <div className="flex flex-col gap-4">
+                <MinuteApprovedActions
+                  condominiumId={condominiumId}
+                  minuteId={minuteId}
+                  expectedLockVersion={minute.lock_version}
+                  minuteTitle={minute.title}
+                  copyText={`${currentVersion.title}\n\n${currentVersion.body}`}
+                />
                 <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                   <MinuteStatusBadge status={currentVersion.status} />
                   <span>
                     Aprovada por {minute.approved_by_name ?? "síndico"} em{" "}
-                    {formatDateTimePtBr(minute.approved_at)} (versão {minute.approved_version}).
+                    {formatDateTimePtBr(minute.approved_at)} (versão {minute.approved_version}). A
+                    cópia e a impressão estão disponíveis apenas para a versão aprovada atual.
                   </span>
                 </div>
                 <div className="rounded-md border border-border bg-background p-4">
