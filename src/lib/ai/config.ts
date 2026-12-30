@@ -30,6 +30,10 @@ export const AI_CHAT_TEMPERATURE = 0.2;
 export const ANNOUNCEMENT_DEFAULT_USER_HOURLY_LIMIT = 10;
 export const ANNOUNCEMENT_DEFAULT_ORG_MONTHLY_LIMIT = 100;
 export const ANNOUNCEMENT_CHAT_MAX_OUTPUT_TOKENS = 3000;
+export const MINUTE_DEFAULT_USER_HOURLY_LIMIT = 5;
+export const MINUTE_DEFAULT_ORG_MONTHLY_LIMIT = 50;
+export const MINUTE_CHAT_MAX_OUTPUT_TOKENS = 6000;
+export const MINUTE_MAX_PROMPT_CHARS = 32000;
 
 export interface AiConfig {
   configured: boolean;
@@ -76,5 +80,25 @@ export function getAnnouncementAiConfig(): AnnouncementAiConfig {
     chatModel: env.OPENAI_CHAT_MODEL ?? AI_DEFAULT_CHAT_MODEL,
     embeddingModel: env.OPENAI_EMBEDDING_MODEL ?? AI_DEFAULT_EMBEDDING_MODEL,
     maxOutputTokens: ANNOUNCEMENT_CHAT_MAX_OUTPUT_TOKENS,
+  };
+}
+
+export interface MinuteAiConfig {
+  userHourlyLimit: number;
+  orgMonthlyLimit: number;
+  chatModel: string;
+  maxOutputTokens: number;
+  maxPromptChars: number;
+}
+
+export function getMinuteAiConfig(): MinuteAiConfig {
+  const env = getServerEnv();
+
+  return {
+    userHourlyLimit: env.MINUTE_USER_HOURLY_LIMIT ?? MINUTE_DEFAULT_USER_HOURLY_LIMIT,
+    orgMonthlyLimit: env.MINUTE_ORG_MONTHLY_LIMIT ?? MINUTE_DEFAULT_ORG_MONTHLY_LIMIT,
+    chatModel: env.OPENAI_CHAT_MODEL ?? AI_DEFAULT_CHAT_MODEL,
+    maxOutputTokens: MINUTE_CHAT_MAX_OUTPUT_TOKENS,
+    maxPromptChars: MINUTE_MAX_PROMPT_CHARS,
   };
 }
