@@ -55,10 +55,13 @@ Nenhum item fora de D-25 a D-41 foi implementado; sem publicação/envio, WhatsA
 - **PL-09 (LGPD/retenção):** avisos de transparência/privacidade exibidos desde já; política formal permanece no parking lot antes de produção com dados reais.
 - **Itens fora do escopo** (publicação/envio, WhatsApp, anexos, white-label, DOCX, atas/tarefas) não foram implementados.
 
-## 5. Homologação e aprovação de produção
+## 5. Homologação, aprovação e deploy de produção
 
 - Plano técnico, ADR-016/017 e V4-01 a V4-14 aprovados pelo PO em 30/12/2026 (`workspace/approvals/APROVACAO_PLANO_TECNICO_INCREMENTO_4_v1.0.md`); implementação E1–E4 e deploy Vercel autorizados.
-- **Deploy de produção (Vercel) e validações HTTP:** a serem registrados no PR de documentação após o merge da E4 em `main`, com id/estado/URL e validação de `/`, `/login`, `/cadastro`, `/perfil`, `/condominios`, `/design-system`, documentos, assistente e novas rotas `/condominios/<uuid>/comunicados` e `/novo` (307 → login), headers de segurança e build sem erros.
+- **PRs mergeados (squash em `main`):** #29 (plano/aprovação — `2abbce9`), #30 (E1 — `5a3f23f`), #31 (E2 — `d6c11e8`), #32 (E3 — `0fa8506`), #33 (E4 — `55b1eb6`). CI `Qualidade` e `Vercel Preview` aprovados em todos.
+- **Deploy de produção da E4:** `dpl_6kWCvHUB7MXXcwXdt2QdZfeEZ45F` — **READY**, `target: production`, commit `55b1eb6` (`main`); URL `https://trygg-condo-tech-lsxvd6ke4-ejulian.vercel.app`; aliases `https://trygg-condo-tech.vercel.app` (+ `-ejulian`/`-git-main-ejulian`). Build concluído sem erros.
+- **Validações HTTP em `https://trygg-condo-tech.vercel.app`:** `/` 200, `/login` 200 (`<h1>` e marca presentes), `/cadastro` 200, `/recuperar-senha` 200, `/icon.svg` 200; `/painel`, `/perfil`, `/condominios`, `/design-system` 307; `/condominios/05e77a4d-fac4-425d-bdc1-c1bd681ec29d/documentos` 307, `/assistente` 307, `/comunicados` 307 e `/comunicados/novo` 307 (proteção de autenticação, sem vazamento de dados). Headers de segurança presentes (HSTS, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`); `x-powered-by` ausente.
+- **Banco após homologação:** 21 migrations aplicadas (16 anteriores + 5 do Incremento 4); nenhum resíduo de teste (`announcements=0`, `announcement_versions=0`, `ai_usage kind='announcement_generation'=0`; totais gerais preservados: 1 usuário, 1 organização, 1 condomínio, 1 documento).
 
 ## 6. Parecer final
 
