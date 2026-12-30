@@ -52,8 +52,29 @@ export interface AiChatResult {
   usage?: AiTokenUsage;
 }
 
+export interface AiTranscriptionUsage {
+  inputTokens?: number;
+  outputTokens?: number;
+  audioTokens?: number;
+  audioSeconds?: number;
+}
+
+export interface AiTranscriptionInput {
+  audio: Uint8Array;
+  filename: string;
+  mimeType: string;
+  language?: string;
+}
+
+export interface AiTranscriptionResult {
+  text: string;
+  model: string;
+  usage?: AiTranscriptionUsage;
+}
+
 export interface AiProvider {
   readonly name: string;
   embedTexts(texts: string[]): Promise<AiEmbeddingResult>;
   generateAnswer(input: AiChatInput): Promise<AiChatResult>;
+  transcribeAudio(input: AiTranscriptionInput): Promise<AiTranscriptionResult>;
 }

@@ -1,15 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { embeddingsCreateMock, chatCreateMock, openAiConstructorMock } = vi.hoisted(() => ({
-  embeddingsCreateMock: vi.fn(),
-  chatCreateMock: vi.fn(),
-  openAiConstructorMock: vi.fn(),
-}));
+const { embeddingsCreateMock, chatCreateMock, transcriptionsCreateMock, openAiConstructorMock } =
+  vi.hoisted(() => ({
+    embeddingsCreateMock: vi.fn(),
+    chatCreateMock: vi.fn(),
+    transcriptionsCreateMock: vi.fn(),
+    openAiConstructorMock: vi.fn(),
+  }));
 
 vi.mock("openai", () => {
   class OpenAiMock {
     embeddings = { create: embeddingsCreateMock };
     chat = { completions: { create: chatCreateMock } };
+    audio = { transcriptions: { create: transcriptionsCreateMock } };
 
     constructor(options: unknown) {
       openAiConstructorMock(options);
@@ -44,6 +47,7 @@ const providerOptions = {
 beforeEach(() => {
   embeddingsCreateMock.mockReset();
   chatCreateMock.mockReset();
+  transcriptionsCreateMock.mockReset();
   openAiConstructorMock.mockReset();
 });
 
@@ -197,5 +201,78 @@ describe("createOpenAiProvider", () => {
 
     expect(error).toBeInstanceOf(AiProviderError);
     expect((error as AiProviderError).kind).toBe("invalid_response");
+  });
+
+  it("transcreve áudio com modelo/language pt/json, timeout de 45s e mapeia tokens", async () => {
+    transcriptionsCreateMock.mockResolvedValue({
+      text: "  Bom dia, condôminos.  ",
+      usage: {
+        type: "tokens",
+        input_tokens: 120,
+        output_tokens: 25,
+        total_tokens: 145,
+        input_token_details: { audio_tokens: 100, text_tokens: 20 },
+      },
+    });
+
+    const provider = createOpenAiProvider({
+      ...providerOptions,
+      transcribeModel: "gpt-4o-mini-transcribe",
+    });
+    const result = await provider.transcribeAudio({
+      audio: new Uint8Array([1, 2, 3, 4]),
+      filename: "audio.webm",
+      mimeType: "audio/webm",
+      language: "pt",
+    });
+
+    const call = transcriptionsCreateMock.mock.calls[0]?.[0] as {
+      file: File;
+      model: string;
+      language: string;
+      response_format: string;
+    };
+    expect(call.model).toBe("gpt-4o-mini-transcribe");
+    expect(call.language).toBe("pt");
+    expect(call.response_format).toBe("json");
+    expect(call.file).toBeInstanceOf(File);
+    expect(call.file.name).toBe("audio.webm");
+    expect(call.file.type).toBe("audio/webm");
+    expect(transcriptionsCreateMock).toHaveBeenCalledWith(
+      expect.objectContaining({ model: "gpt-4o-mini-transcribe" }),
+      expect.objectContaining({ timeout: 45000, maxRetries: 0 }),
+    );
+    expect(result).toEqual({
+      text: "Bom dia, condôminos.",
+      model: "gpt-4o-mini-transcribe",
+      usage: { inputTokens: 120, outputTokens: 25, audioTokens: 100 },
+    });
+  });
+
+  it("mapeia usage de duração e aceita override de modelo de transcrição", async () => {
+    transcriptionsCreateMock.mockResolvedValue({
+      text: "Ata transcrita.",
+      usage: { type: "duration", seconds: 12.5 },
+    });
+
+    const provider = createOpenAiProvider({
+      ...providerOptions,
+      transcribeModel: "whisper-1",
+    });
+    const result = await provider.transcribeAudio({
+      audio: new Uint8Array([1, 2, 3, 4]),
+      filename: "audio.mp3",
+      mimeType: "audio/mpeg",
+    });
+
+    expect(transcriptionsCreateMock.mock.calls[0]?.[0]).toMatchObject({
+      model: "whisper-1",
+      language: "pt",
+    });
+    expect(result).toEqual({
+      text: "Ata transcrita.",
+      model: "whisper-1",
+      usage: { audioSeconds: 12.5 },
+    });
   });
 });

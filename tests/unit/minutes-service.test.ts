@@ -134,6 +134,7 @@ function createProvider(handlers: {
           usage: { inputTokens: 100, outputTokens: 50 },
         })),
     ),
+    transcribeAudio: vi.fn(async () => ({ text: "", model: "gpt-4o-mini-transcribe" })),
   };
 }
 

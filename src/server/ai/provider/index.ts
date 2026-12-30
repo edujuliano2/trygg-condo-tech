@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getAiConfig } from "@/lib/ai/config";
+import { getAiConfig, getTranscriptionAiConfig } from "@/lib/ai/config";
 import { AppError } from "@/lib/errors";
 import { getServerEnv } from "@/lib/env";
 import { createOpenAiProvider } from "@/server/ai/provider/openai";
@@ -22,10 +22,12 @@ export function getAiProvider(): AiProvider {
   }
 
   const config = getAiConfig();
+  const transcriptionConfig = getTranscriptionAiConfig();
 
   return createOpenAiProvider({
     apiKey: env.OPENAI_API_KEY,
     chatModel: config.chatModel,
     embeddingModel: config.embeddingModel,
+    transcribeModel: transcriptionConfig.model,
   });
 }

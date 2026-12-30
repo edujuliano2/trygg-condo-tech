@@ -46,6 +46,7 @@ describe("fábrica do provedor de IA", () => {
       apiKey: "test-key-placeholder",
       chatModel: "gpt-4o-mini",
       embeddingModel: "text-embedding-3-small",
+      transcribeModel: "gpt-4o-mini-transcribe",
     });
     expect(provider.name).toBe("openai");
   });

@@ -34,6 +34,10 @@ export const MINUTE_DEFAULT_USER_HOURLY_LIMIT = 5;
 export const MINUTE_DEFAULT_ORG_MONTHLY_LIMIT = 50;
 export const MINUTE_CHAT_MAX_OUTPUT_TOKENS = 6000;
 export const MINUTE_MAX_PROMPT_CHARS = 32000;
+export const AI_DEFAULT_TRANSCRIBE_MODEL = "gpt-4o-mini-transcribe";
+export const AI_TRANSCRIPTION_TIMEOUT_MS = 45_000;
+export const TRANSCRIPTION_DEFAULT_USER_HOURLY_LIMIT = 20;
+export const TRANSCRIPTION_DEFAULT_ORG_MONTHLY_MINUTES = 300;
 
 export interface AiConfig {
   configured: boolean;
@@ -100,5 +104,26 @@ export function getMinuteAiConfig(): MinuteAiConfig {
     chatModel: env.OPENAI_CHAT_MODEL ?? AI_DEFAULT_CHAT_MODEL,
     maxOutputTokens: MINUTE_CHAT_MAX_OUTPUT_TOKENS,
     maxPromptChars: MINUTE_MAX_PROMPT_CHARS,
+  };
+}
+
+export interface TranscriptionAiConfig {
+  configured: boolean;
+  model: string;
+  userHourlyLimit: number;
+  orgMonthlyMinutes: number;
+  timeoutMs: number;
+}
+
+export function getTranscriptionAiConfig(): TranscriptionAiConfig {
+  const env = getServerEnv();
+
+  return {
+    configured: Boolean(env.OPENAI_API_KEY),
+    model: env.OPENAI_TRANSCRIBE_MODEL ?? AI_DEFAULT_TRANSCRIBE_MODEL,
+    userHourlyLimit: env.TRANSCRIPTION_USER_HOURLY_LIMIT ?? TRANSCRIPTION_DEFAULT_USER_HOURLY_LIMIT,
+    orgMonthlyMinutes:
+      env.TRANSCRIPTION_ORG_MONTHLY_MINUTES ?? TRANSCRIPTION_DEFAULT_ORG_MONTHLY_MINUTES,
+    timeoutMs: AI_TRANSCRIPTION_TIMEOUT_MS,
   };
 }
