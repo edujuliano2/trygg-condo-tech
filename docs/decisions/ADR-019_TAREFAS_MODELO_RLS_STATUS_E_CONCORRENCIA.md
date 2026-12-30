@@ -1,6 +1,6 @@
 # ADR-019 — Tarefas e pendências: modelo, enums de status/prioridade, RLS, RPCs e concorrência otimista
 
-**Status:** 📝 **PROPOSTO — aguardando validação do Product Owner** (nenhuma DDL/implementação executada; ver `docs/architecture/PLANO_TECNICO_INCREMENTO_5_ATAS_E_TAREFAS.md` v1.0 PROPOSTO)
+**Status:** ✅ **APROVADO** pelo Product Owner em 30/12/2026 — ver `workspace/approvals/APROVACAO_PLANO_TECNICO_INCREMENTO_5_v1.0.md` (implementação E1–E4 e publicação em produção via Vercel autorizadas)
 **Data:** 30/12/2026
 **Incremento:** 5 — Gerador de Atas e Tarefas
 **Decisores:** Engineer (proposta); validação: Product Owner

@@ -1,10 +1,10 @@
 # Plano Técnico — Incremento 5: Gerador de Atas e Tarefas
 
 **Produto:** Síndico Assistente IA — Trygg Condo Tech
-**Versão do plano:** 1.0 **PROPOSTO** — aguardando validação do Product Owner
+**Versão do plano:** 1.0 **APROVADO pelo Product Owner em 30/12/2026** — ver `workspace/approvals/APROVACAO_PLANO_TECNICO_INCREMENTO_5_v1.0.md`
 **Data:** 30/12/2026
 **Autoria:** Engineer
-**Status:** 📝 **PROPOSTO / PLANNED** — **nenhuma implementação, migration/DDL, instalação de dependência ou alteração de banco/produção foi executada**. A implementação somente inicia após validação explícita do Product Owner (PRD §15; `engineer.md` §3–§4 Etapa 2).
+**Status:** ✅ **APROVADO** (implementação E1–E4 e publicação em produção via Vercel autorizadas em 30/12/2026) — status de execução das entregas na §10/§12. A versão submetida ao PO (30/12/2026) foi elaborada sem implementação, migration/DDL, instalação de dependência ou alteração de banco/produção.
 
 ### Fontes consultadas
 
@@ -446,3 +446,4 @@ Cada entrega terá commits/PR próprio, relatório e deploy somente após autori
 | Versão | Data | Autor | Descrição |
 |---|---|---|---|
 | 1.0 (PROPOSTO) | 30/12/2026 | Engineer | Planejamento técnico do Incremento 5 (Gerador de Atas e Tarefas) elaborado a partir dos requisitos v1.0 APPROVED (D-42 a D-61) e de verificações read-only via MCP `supabase-condo`; inclui arquitetura, modelos/RLS/grants/RPCs/triggers de atas e tarefas, geração por IA sem RAG/guardrails/limites, UI/UX e navegação, matriz T5, riscos/V5, sequência E1–E4 e critérios de autorização. Nenhuma implementação/DDL/dependência executada. |
+| 1.0 (APROVADO) | 30/12/2026 | Product Owner | Plano técnico v1.0 APROVADO; ADR-018/019 APROVADAS; V5-01 a V5-15 aprovados conforme recomendação; implementação E1–E4 e publicação em produção via Vercel autorizadas (registro em `workspace/approvals/APROVACAO_PLANO_TECNICO_INCREMENTO_5_v1.0.md`). |
