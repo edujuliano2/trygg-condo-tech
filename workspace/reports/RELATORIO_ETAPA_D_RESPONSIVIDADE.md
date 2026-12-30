@@ -2,7 +2,7 @@
 
 **Data:** 30/12/2026
 **Responsável:** Engineer (UI/UX — `engineer.md` §5.1; ADR-009)
-**Branch:** `feat/etapa-d-responsividade`
+**Branch/PR:** `feat/etapa-d-responsividade` — PR #26 (merge squash em `main`)
 **Referências:** briefing de Design System Premium aprovado pelo PO; `workspace/approvals/APROVACAO_DESIGN_SYSTEM_v1.0.md`; ADR-015; `docs/design/DESIGN_SYSTEM.md`; ADR-009
 
 ## 1. Escopo executado (somente Etapa D)
@@ -72,4 +72,11 @@ As capturas finais consolidadas estão na Etapa E (`workspace/reports/evidence/e
 
 ## 7. Pendências
 
-- Etapa E: suíte E2E/QA visual em `tests/e2e/` (desktop e mobile), screenshots versionadas em `workspace/reports/evidence/etapa-e/`, checklist de acessibilidade/contraste, limpeza do usuário/dados de teste via `supabase-condo` e relatório final com parecer sobre os critérios de aceitação (seção 11).
+- Etapa E: suíte E2E/QA visual em `tests/e2e/` (desktop e mobile), screenshots versionadas em `workspace/reports/evidence/etapa-e/`, checklist de acessibilidade/contraste, limpeza do usuário/dados de teste via `supabase-condo` e relatório final com parecer sobre os critérios de aceitação (seção 11). **Etapa E concluída em seguida** — ver `workspace/reports/RELATORIO_ETAPA_E_QA_VISUAL.md`.
+
+## 8. Deploy de produção (Vercel) — executado
+
+- **CI do PR #26:** `Qualidade (format, lint, tipos, unit, build)` e `Vercel` concluídos com **sucesso**.
+- **Merge:** PR #26 integrado em `main` via squash — commit `ae0ad65ff728a35f39b1324c061fc292d8980abe`.
+- **Deploy automático de produção:** `dpl_9AyPnwBja1XDmezbGzujGmwV6nV8` — **READY**, `target: production`, commit `ae0ad65` (`main`); URL `https://trygg-condo-tech-hjifms3px-ejulian.vercel.app`; aliases `https://trygg-condo-tech.vercel.app` (+ `-ejulian`/`-git-main-ejulian`).
+- **Validações HTTP em `https://trygg-condo-tech.vercel.app`:** `/` 200 (marca presente), `/login` 200, `/cadastro` 200, `/recuperar-senha` 200, `/icon.svg` 200; `/painel` 307, `/condominios` 307, `/perfil` 307, `/design-system` 307 (proteção de autenticação). Headers de segurança presentes (HSTS, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`); `x-powered-by` ausente.

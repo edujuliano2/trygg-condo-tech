@@ -2,7 +2,7 @@
 
 **Data:** 30/12/2026
 **Responsável:** Engineer (UI/UX — `engineer.md` §5.1; ADR-009)
-**Branch:** `feat/etapa-e-qa-visual`
+**Branch/PR:** `feat/etapa-e-qa-visual` — PR #27 (merge squash em `main`)
 **Referências:** briefing de Design System Premium aprovado pelo PO; `workspace/approvals/APROVACAO_DESIGN_SYSTEM_v1.0.md`; ADR-015; `docs/design/DESIGN_SYSTEM.md`; ADR-009
 
 ## 1. Escopo executado
@@ -138,7 +138,7 @@ Diretório: `workspace/reports/evidence/etapa-e/` (33 arquivos PNG, capturas de 
 | 8. QA visual em desktop e mobile com Playwright/Chromium, screenshots e evidências versionadas | **Atendido com limitação registrada.** 33 screenshots em `workspace/reports/evidence/etapa-e/`; upload real local bloqueado por CORS/rede do Storage e OpenAI local sem chave real (UI validada com variável fictícia; nenhuma chamada externa). Fluxo de upload coberto por testes unitários; recomenda-se smoke de upload em produção/homologação com CORS configurado. |
 | 9. Isolamento/segurança e proteção de dados reais durante o QA | **Atendido.** Rotas protegidas retornam 307 → login; nenhum dado real foi tocado; uso de usuário/condomínio exclusivamente de teste e limpeza confirmada (baseline restaurado). |
 | 10. Documentação e governança (relatórios B/C/D/E, DESIGN_SYSTEM atualizado, ADR-015/approval preservados) | **Atendido.** Relatórios versionados; `DESIGN_SYSTEM.md` e `/design-system` atualizados com tokens `*-strong`; PRD/ADRs/approvals/AGENTS não alterados. |
-| 11. Deploy de produção Vercel READY com rotas/headers validados | **Atendido para a Etapa D** (`ae0ad65`/`dpl_9AyPnwBja1XDmezbGzujGmwV6nV8` — READY; públicas 200, protegidas 307, headers presentes). **Etapa E:** registrar deploy no PR de fechamento (ver §10). |
+| 11. Deploy de produção Vercel READY com rotas/headers validados | **Atendido.** Etapa D (`ae0ad65` / `dpl_9AyPnwBja1XDmezbGzujGmwV6nV8`) e Etapa E (`d472b3a` / `dpl_G5TuYAHruJkhBs4HCvoQAF3y4Rsd`) com deploy **READY**; públicas 200, protegidas 307, 404 e headers de segurança validados em `https://trygg-condo-tech.vercel.app` (ver §11). |
 
 ## 10. Testes finais executados (resultados reais)
 
@@ -151,6 +151,10 @@ Diretório: `workspace/reports/evidence/etapa-e/` (33 arquivos PNG, capturas de 
 | `npm run build` | **Sucesso** |
 | `npm run test:e2e` (APP_URL local :3110, projetos `chromium` e `mobile-chromium`) | **37 aprovados, 3 ignorados (específicos de projeto), 0 falhas** (40 testes) |
 
-## 11. Deploy de produção (Vercel) — Etapa E pendente de registro
+## 11. Deploy de produção (Vercel) — Etapa E executado
 
-- Será registrado no PR de fechamento documental com id/estado/URL do deploy da Etapa E e validações HTTP em `https://trygg-condo-tech.vercel.app`.
+- **CI do PR #27:** `Qualidade (format, lint, tipos, unit, build)` e `Vercel` concluídos com **sucesso**; `Banco local (Supabase + pgTAP)` e `E2E (Playwright)` condicionais ignorados (sem alterações de banco; job E2E do CI permanece condicional por `ENABLE_E2E=true`).
+- **Merge:** PR #27 integrado em `main` via squash — commit `d472b3ad85bac91b933f7390771fb26bce82f7c4`.
+- **Deploy automático de produção:** `dpl_G5TuYAHruJkhBs4HCvoQAF3y4Rsd` — **READY**, `target: production`, commit `d472b3a` (`main`); URL `https://trygg-condo-tech-qxxi2bas6-ejulian.vercel.app`; aliases `https://trygg-condo-tech.vercel.app` (+ `-ejulian`/`-git-main-ejulian`).
+- **Validações HTTP em `https://trygg-condo-tech.vercel.app`:** `/` 200 (marca “Síndico Assistente IA”), `/login` 200 (`<h1>` presente; marca presente), `/cadastro` 200, `/recuperar-senha` 200, `/icon.svg` 200, rota inexistente 404; `/painel` 307, `/condominios` 307, `/perfil` 307, `/design-system` 307, `/condominios/<id>/documentos` 307, `/condominios/<id>/assistente` 307 (proteção de autenticação). Headers de segurança presentes (HSTS, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`); `x-powered-by` ausente.
+- A Etapa D também foi implantada e validada isoladamente: `ae0ad65` / `dpl_9AyPnwBja1XDmezbGzujGmwV6nV8` — **READY**.
