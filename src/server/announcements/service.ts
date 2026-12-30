@@ -405,6 +405,17 @@ async function hasIndexedDocuments(
   return Array.isArray(data) && data.length > 0;
 }
 
+export async function hasIndexedDocumentsForCondominium(
+  supabase: ServerSupabaseClient,
+  condominiumId: string,
+): Promise<boolean> {
+  try {
+    return await hasIndexedDocuments(supabase, condominiumId);
+  } catch {
+    return false;
+  }
+}
+
 function mapRetrievedChunks(rows: unknown): RetrievedChunk[] {
   if (!Array.isArray(rows)) {
     return [];
