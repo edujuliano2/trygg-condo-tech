@@ -27,6 +27,53 @@ export interface OrganizationDocumentsOverview extends DocumentStatusSummary {
   recent: DashboardDocumentRow[];
 }
 
+export interface AnnouncementStatusSummary {
+  total: number;
+  approved: number;
+  draft: number;
+}
+
+/**
+ * Agrega comunicados por status (função pura, testável).
+ */
+export function summarizeAnnouncementStatuses(
+  rows: ReadonlyArray<{ status?: unknown }>,
+): AnnouncementStatusSummary {
+  const summary: AnnouncementStatusSummary = { total: 0, approved: 0, draft: 0 };
+
+  for (const row of rows) {
+    summary.total += 1;
+
+    if (row.status === "approved") {
+      summary.approved += 1;
+    } else {
+      summary.draft += 1;
+    }
+  }
+
+  return summary;
+}
+
+/**
+ * Visão real de comunicados visíveis ao usuário (RLS por organização/condomínio).
+ * Não cria funções/estruturas no banco.
+ */
+export async function getOrganizationAnnouncementsOverview(
+  supabase: ServerSupabaseClient,
+): Promise<AnnouncementStatusSummary> {
+  const { data, error } = await supabase.from("announcements").select("id, status");
+
+  if (error) {
+    logger.error("dashboard.announcements_query_failed", {
+      errorCode: "ANNOUNCEMENTS_QUERY_FAILED",
+      ...describeError(error),
+    });
+    throw new AppError("SERVICE_UNAVAILABLE", { cause: error });
+  }
+
+  return summarizeAnnouncementStatuses((data ?? []) as unknown as Array<{ status?: unknown }>);
+}
+
 /**
  * Agrega contagens de documentos por estado (função pura, testável).
  */

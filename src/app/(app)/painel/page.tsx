@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   ChevronRight,
   FileText,
+  Megaphone,
   Plus,
   Sparkles,
   UserCircle,
@@ -26,7 +27,9 @@ import { getAiUsageSummary } from "@/server/assistant/service";
 import type { AiUsageSummary } from "@/server/assistant/types";
 import { listCondominiums, type CondominiumListItem } from "@/server/condominiums/service";
 import {
+  getOrganizationAnnouncementsOverview,
   getOrganizationDocumentsOverview,
+  type AnnouncementStatusSummary,
   type OrganizationDocumentsOverview,
 } from "@/server/dashboard/service";
 
@@ -45,12 +48,15 @@ const EMPTY_OVERVIEW: OrganizationDocumentsOverview = {
   recent: [],
 };
 
+const EMPTY_ANNOUNCEMENTS: AnnouncementStatusSummary = { total: 0, approved: 0, draft: 0 };
+
 export default async function DashboardPage() {
   const context = await getAuthContext("/painel");
   const roleLabel = context.role === "owner" ? "Administrador" : "Usuário";
 
   let condominiums: CondominiumListItem[] = [];
   let overview: OrganizationDocumentsOverview = EMPTY_OVERVIEW;
+  let announcementsOverview: AnnouncementStatusSummary = EMPTY_ANNOUNCEMENTS;
   let aiUsage: AiUsageSummary | null = null;
   let aiConfig = { userHourlyLimit: 20, orgMonthlyLimit: 300 };
   let loadFailed = false;
@@ -59,6 +65,7 @@ export default async function DashboardPage() {
     const supabase = await createSupabaseServerClient();
     condominiums = await listCondominiums(supabase, context.organization.id);
     overview = await getOrganizationDocumentsOverview(supabase);
+    announcementsOverview = await getOrganizationAnnouncementsOverview(supabase);
     const config = getAiConfig();
     aiConfig = {
       userHourlyLimit: config.userHourlyLimit,
@@ -128,7 +135,7 @@ export default async function DashboardPage() {
     <main className="flex flex-col gap-8">
       {header}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <StatCard
           label="Condomínios"
           value={condominiums.length}
@@ -153,6 +160,16 @@ export default async function DashboardPage() {
             overview.notIndexed > 0
               ? `${overview.notIndexed} sem indexação (formato)`
               : "Disponíveis para o assistente"
+          }
+        />
+        <StatCard
+          label="Comunicados"
+          value={announcementsOverview.total}
+          icon={<Megaphone />}
+          hint={
+            announcementsOverview.total > 0
+              ? `${announcementsOverview.approved} aprovado(s) · ${announcementsOverview.draft} rascunho(s)`
+              : "Nenhum comunicado ainda"
           }
         />
         <StatCard

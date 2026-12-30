@@ -8,8 +8,8 @@ export default function DashboardLoading() {
         <Skeleton className="h-8 w-44" />
         <Skeleton className="h-4 w-80 max-w-full" />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {[0, 1, 2, 3].map((item) => (
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        {[0, 1, 2, 3, 4].map((item) => (
           <Skeleton key={item} className="h-32 w-full rounded-lg" />
         ))}
       </div>

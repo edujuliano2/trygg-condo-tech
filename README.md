@@ -2,7 +2,7 @@
 
 Plataforma SaaS multi-tenant para síndicos profissionais administrarem múltiplos condomínios em um único ambiente, com isolamento rigoroso de dados entre organizações.
 
-## Incremento atual — Incrementos 1 (Fundação), 2 (Gestão Documental) e 3 (Assistente de IA e RAG)
+## Incremento atual — Incrementos 1 (Fundação), 2 (Gestão Documental), 3 (Assistente de IA e RAG) e 4 (Gerador de Comunicados)
 
 Escopo aprovado do Incremento 1 (ver `docs/product/REQUISITOS_INCREMENTO_1_FUNDACAO.md`):
 
@@ -30,7 +30,15 @@ Escopo aprovado do Incremento 3 — Assistente de IA e Busca Documental (RAG) (v
 - Provedor **OpenAI** (D-15) via camada desacoplada: chat `gpt-4o-mini` e embeddings `text-embedding-3-small` (configuráveis por env); sem fallback automático; sem chave o assistente degrada de forma controlada (`AI_NOT_CONFIGURED`/`provider_not_configured`).
 - Isolamento multi-tenant em banco/RLS (`document_chunks`, `conversations`, `messages`, `ai_usage` + RPCs `SECURITY definer`/`INVOKER` com filtro de condomínio); auditoria `document.indexed`/`document.index_failed` (trigger) e `ai.question_asked`, `ai.answer_generated`, `ai.answer_abstained`, `ai.provider_failed`, `ai.usage_limit_exceeded`, `security.access_denied` (aplicação), sem conteúdo sensível.
 
-Fora do escopo: ações executadas pela IA (D-24), respostas com conhecimento externo/internet, OCR/visão e indexação de XLSX/PPTX/PNG/JPG, fallback entre provedores, streaming da resposta, fine-tuning, compartilhamento de conversas, antivírus/scan de malware, comunicados, atas, tarefas, WhatsApp/Evolution/n8n, white-label, portal do morador, financeiro e exclusão de condomínios.
+Escopo aprovado do Incremento 4 — Gerador de Comunicados (ver `docs/product/REQUISITOS_INCREMENTO_4_GERADOR_COMUNICADOS.md` e `docs/architecture/PLANO_TECNICO_INCREMENTO_4_GERADOR_COMUNICADOS.md`):
+
+- Geração de comunicados em pt-BR por condomínio a partir de solicitação em linguagem natural (1–2.000 caracteres), com RAG **opcional** sobre documentos indexados do condomínio (fontes citadas) e guardrails: não inventar fatos/dados, `[A CONFIRMAR: …]`/lacunas, cautela em temas sensíveis, prompt injection tratado como dado não confiável, sem aprovar/publicar.
+- Edição de rascunho com concorrência otimista (`lock_version`), geração de novas versões preservando o histórico, aprovação **explícita** pelo síndico (autor/data), bloqueio de edição direta de aprovado (gera nova versão em rascunho), exclusão com confirmação/cascata.
+- Histórico por condomínio com busca por título, filtros por status/assunto, paginação, tabela desktop/lista mobile; versões consultáveis (`?versao=N`); cópia do texto e impressão/PDF via CSS `@media print` (cabeçalho: nome do condomínio + síndico + data) somente para `approved`; sem publicação/envio.
+- Banco: `announcements`/`announcement_versions` com RLS SELECT por membership/condomínio, grants apenas de leitura por coluna, escritas somente por RPCs `SECURITY DEFINER`, triggers de auditoria (`announcement.created`, `announcement.version_generated`, `announcement.edited`, `announcement.approved`, `announcement.deleted`) sem conteúdo; `ai_usage` estendido com `kind='announcement_generation'`.
+- Limites configuráveis por env: 10 gerações/hora/usuário e 100 gerações/mês/organização (defaults no código); provedor OpenAI existente (`gpt-4o-mini` + embeddings), sem fallback; falhas/timeouts preservam a solicitação e não persistem rascunho; consumo em `ai_usage` sem conteúdo.
+
+Fora do escopo: publicação/envio de comunicados (e-mail/WhatsApp/portal/SMS/push), integração WhatsApp/Evolution/n8n, anexos/imagens/áudio, white-label no conteúdo/PDF (Fase 7), DOCX, aprovação automática pela IA, ações executadas pela IA (D-24), respostas com conhecimento externo/internet, OCR/visão e indexação de XLSX/PPTX/PNG/JPG, fallback entre provedores, streaming da resposta, fine-tuning, compartilhamento de conversas, antivírus/scan de malware, atas, tarefas, white-label, portal do morador, financeiro e exclusão de condomínios.
 
 ### Rotas de documentos
 
@@ -42,6 +50,13 @@ Fora do escopo: ações executadas pela IA (D-24), respostas com conhecimento ex
 ### Rotas do assistente
 
 - `/condominios/[id]/assistente` — assistente de IA do condomínio (perguntas, respostas com fontes, histórico próprio e indicador de consumo); `?conversa=<id>` abre uma conversa existente.
+
+### Rotas de comunicados
+
+- `/condominios/[id]/comunicados` — lista/histórico de comunicados do condomínio (busca por título, filtros por status/assunto, paginação).
+- `/condominios/[id]/comunicados/novo` — solicitação em linguagem natural para geração de rascunho por IA.
+- `/condominios/[id]/comunicados/[announcementId]` — detalhe/editor/revisão, fontes consultadas, lacunas, aviso de tema sensível, aprovação explícita, nova versão por IA, exclusão e histórico de versões (`?versao=<n>`).
+- `/condominios/[id]/comunicados/[announcementId]/imprimir` — vista de impressão/PDF (somente comunicado aprovado; nome do condomínio, síndico e data).
 
 ## Stack
 
@@ -91,6 +106,8 @@ A aplicação sobe em `http://localhost:3000`.
 | `AI_ORG_MONTHLY_LIMIT`                              | Somente servidor | Limite de perguntas por organização/mês (opcional; default 300 — D-20)                                                                                                                                     |
 | `AI_RETRIEVAL_TOP_K`                                | Somente servidor | Quantidade de trechos recuperados (opcional; default 8; 1–20)                                                                                                                                              |
 | `AI_RETRIEVAL_MIN_SIMILARITY`                       | Somente servidor | Limiar de similaridade cosseno para abstenção (opcional; default 0.30; 0–1)                                                                                                                                |
+| `ANNOUNCEMENT_USER_HOURLY_LIMIT`                    | Somente servidor | Limite de gerações de comunicados por usuário/hora (opcional; default 10 — D-34)                                                                                                                           |
+| `ANNOUNCEMENT_ORG_MONTHLY_LIMIT`                    | Somente servidor | Limite de gerações de comunicados por organização/mês (opcional; default 100 — D-34)                                                                                                                       |
 
 A validação de ambiente fica em `src/lib/env.ts` (escopos cliente/servidor; mensagens citam apenas nomes de variáveis). **Nunca versione segredos reais**; `.env.local` está no `.gitignore`.
 
@@ -173,6 +190,15 @@ workspace/
 - **UI/UX:** `AssistantChat`, `ConversationList`, `CitationList` (trecho expansível + “Abrir documento” via URL assinada de 60 s), estados de carregamento/gerando/vazio/erro/limite, aviso de transparência de IA, acessibilidade e layout responsivo; estados de indexação na lista/detalhe de documentos com retry e auto-refresh leve (ADR-009).
 - **Testes/homologação:** unitários/componentes (Vitest/RTL) incluindo suíte de avaliação determinística com mocks (grounding, abstenção, citações, prompt injection, isolamento, limites) e verificações SQL via MCP `supabase-condo` em transações com rollback (matriz T3-01..T3-22). O caminho real da OpenAI e a extração real de PDF/DOCX em produção/homologação dependem de `OPENAI_API_KEY` configurada na Vercel; E2E/browsers permanecem no parking lot.
 
+## Gerador de comunicados (Incremento 4) — decisões principais
+
+- **Banco/RLS:** `public.announcements` e `public.announcement_versions` com FKs compostas (`condominiums(id, organization_id)`), `lock_version`, status `draft|approved` por versão, único `(announcement_id, version_number)`; RLS `SELECT` por `is_condominium_member` + `is_org_member`; `authenticated` recebe apenas `SELECT` por coluna (escritas somente por RPCs `SECURITY DEFINER` com `search_path = ''`); `anon` negado; `service_role` para manutenção.
+- **RPCs:** `reserve_announcement_generation`/`finalize_announcement_generation`/`get_announcement_usage_summary` (limites/consumo com advisory lock por organização; `ai_usage.kind='announcement_generation'`, sem conteúdo) e `create_announcement_draft`, `create_announcement_version`, `start_announcement_revision`, `update_announcement_draft`, `approve_announcement`, `delete_announcement` (lock otimista, aprovação explícita, cascata).
+- **Auditoria:** triggers registram `announcement.created`, `announcement.version_generated`, `announcement.edited`, `announcement.approved`, `announcement.deleted` sem título/assunto/corpo/solicitação/fontes/lacunas; aplicação registra `ai.provider_failed`, `ai.usage_limit_exceeded` e `security.access_denied` sem conteúdo.
+- **IA/RAG/guardrails:** camada OpenAI existente (`gpt-4o-mini`/`text-embedding-3-small`) sem fallback; RAG opcional via `match_document_chunks` (filtro de condomínio + RLS); sem documentos indexados gera apenas da solicitação; saída JSON validada por Zod com extração tolerante e falha controlada (não persiste rascunho inválido); citações `[n]` mapeadas no servidor (sem URL); lacunas unem `gaps` + marcadores `[A CONFIRMAR]/[A EXPLICAR]`; tema sensível por palavras-chave com aviso não bloqueante; timeouts/retry alinhados ao assistente.
+- **UI/UX:** rotas de lista/novo/detalhe/impressão no design system, mobile-first, avisos de IA/LGPD, `Sheet` para nova versão, `Dialog` para aprovação/exclusão/edição de aprovado, histórico de versões consultável, cópia via Clipboard API e impressão via CSS `@media print`; item/aba **Comunicados** contextuais no condomínio; 5º `StatCard` “Comunicados” no painel (leitura RLS).
+- **Testes/homologação:** unitários/RTL/ações (mocks do provedor, sem OpenAI local), avaliação determinística (grounding, lacunas, prompt injection, tema sensível, sem documentos, saída inválida) e matriz T4 via MCP `supabase-condo` em transação com rollback (35 asserções aprovadas, resíduo 0). O caminho real da OpenAI e a homologação em produção dependem de `OPENAI_API_KEY` configurada na Vercel.
+
 ## Banco de dados e migrations
 
 Diretriz vigente (`docs/decisions/ADR-008_DIRETRIZ_BANCO_DE_DADOS_VIA_MCP_SUPABASE_CONDO.md`): toda operação de banco de dados (inspeção, DDL, DML e migrations) deve ser executada exclusivamente pelo MCP `supabase-condo`. É vedado usar CLI/scripts manuais/SQL externo. Nenhuma migration é aplicada em projeto remoto/produção sem autorização explícita do Product Owner. Migrations versionadas em `supabase/migrations/`.
@@ -180,7 +206,7 @@ Diretriz vigente (`docs/decisions/ADR-008_DIRETRIZ_BANCO_DE_DADOS_VIA_MCP_SUPABA
 ## Deploy (Vercel) — somente com autorização do Product Owner
 
 - Projeto Vercel `trygg-condo-tech` linkado ao repositório GitHub (branch de produção `main`); deploy/merge/deploy em produção dependem de autorização explícita do PO.
-- Variáveis de ambiente configuradas no painel da Vercel (nomes): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `APP_URL`; opcionais: `SUPABASE_SERVICE_ROLE_KEY` (auditoria completa), `OPENAI_API_KEY` (sensitive), `OPENAI_CHAT_MODEL`, `OPENAI_EMBEDDING_MODEL`, `AI_USER_HOURLY_LIMIT`, `AI_ORG_MONTHLY_LIMIT`, `AI_RETRIEVAL_TOP_K`, `AI_RETRIEVAL_MIN_SIMILARITY` e `NEXT_PUBLIC_SENTRY_DSN`/`SENTRY_DSN` (+ `SENTRY_AUTH_TOKEN`/`SENTRY_ORG`/`SENTRY_PROJECT` para source maps). Valores não são versionados.
+- Variáveis de ambiente configuradas no painel da Vercel (nomes): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `APP_URL`; opcionais: `SUPABASE_SERVICE_ROLE_KEY` (auditoria completa), `OPENAI_API_KEY` (sensitive), `OPENAI_CHAT_MODEL`, `OPENAI_EMBEDDING_MODEL`, `AI_USER_HOURLY_LIMIT`, `AI_ORG_MONTHLY_LIMIT`, `AI_RETRIEVAL_TOP_K`, `AI_RETRIEVAL_MIN_SIMILARITY`, `ANNOUNCEMENT_USER_HOURLY_LIMIT`, `ANNOUNCEMENT_ORG_MONTHLY_LIMIT` e `NEXT_PUBLIC_SENTRY_DSN`/`SENTRY_DSN` (+ `SENTRY_AUTH_TOKEN`/`SENTRY_ORG`/`SENTRY_PROJECT` para source maps). Valores não são versionados.
 - Configuração do Supabase Auth (confirmação de e-mail, política de senha, Secure Email Change, URLs de redirect/SMTP) é feita no projeto Supabase, nunca no repositório.
 
 ## Documentação
@@ -190,6 +216,7 @@ Diretriz vigente (`docs/decisions/ADR-008_DIRETRIZ_BANCO_DE_DADOS_VIA_MCP_SUPABA
 - Plano técnico: `docs/architecture/PLANO_TECNICO_INCREMENTO_1_FUNDACAO.md`
 - Requisitos do Incremento 2: `docs/product/REQUISITOS_INCREMENTO_2_GESTAO_DOCUMENTAL.md` — Plano: `docs/architecture/PLANO_TECNICO_INCREMENTO_2_GESTAO_DOCUMENTAL.md`
 - Requisitos do Incremento 3: `docs/product/REQUISITOS_INCREMENTO_3_ASSISTENTE_IA.md` — Plano: `docs/architecture/PLANO_TECNICO_INCREMENTO_3_ASSISTENTE_IA.md`
-- ADRs: `docs/decisions/ADR-001...` a `ADR-014...`
+- Requisitos do Incremento 4: `docs/product/REQUISITOS_INCREMENTO_4_GERADOR_COMUNICADOS.md` — Plano: `docs/architecture/PLANO_TECNICO_INCREMENTO_4_GERADOR_COMUNICADOS.md`
+- ADRs: `docs/decisions/ADR-001...` a `ADR-017...`
 - Aprovações: `workspace/approvals/`
 - Relatórios de entrega e homologação: `workspace/reports/`
