@@ -70,7 +70,9 @@ export function ForgotPasswordForm() {
   return (
     <Card className="shadow-md">
       <CardHeader className="gap-2">
-        <CardTitle className="text-xl">Recuperar senha</CardTitle>
+        <CardTitle as="h1" className="text-xl">
+          Recuperar senha
+        </CardTitle>
         <CardDescription>
           Informe seu e-mail para receber as instruções de redefinição de senha.
         </CardDescription>

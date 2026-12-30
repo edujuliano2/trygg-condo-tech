@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const baseURL = process.env.APP_URL ?? "http://localhost:3000";
+const port = new URL(baseURL).port || "3000";
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -25,7 +26,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "npm run start",
+    command: `npm run start -- -p ${port}`,
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
