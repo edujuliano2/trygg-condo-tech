@@ -207,7 +207,7 @@ export async function listAnnouncements(
   }
 
   if (options.subject && options.subject.trim().length > 0) {
-    query = query.eq("subject", options.subject.trim());
+    query = query.ilike("subject", `%${escapeIlike(options.subject.trim())}%`);
   }
 
   const search = options.q?.trim();

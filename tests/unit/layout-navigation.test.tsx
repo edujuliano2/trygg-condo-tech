@@ -41,10 +41,13 @@ describe("navegação do shell", () => {
     const semCondominio = buildNavigationSections(null);
     const itens = semCondominio.flatMap((section) => section.items);
     const documents = itens.find((item) => item.key === "documents");
+    const announcements = itens.find((item) => item.key === "announcements");
     const assistant = itens.find((item) => item.key === "assistant");
     const activity = itens.find((item) => item.key === "activity");
 
     expect(documents?.state).toBe("disabled-context");
+    expect(announcements?.state).toBe("disabled-context");
+    expect(announcements?.href).toBeUndefined();
     expect(assistant?.state).toBe("disabled-context");
     expect(activity?.state).toBe("soon");
     expect(activity?.href).toBeUndefined();
@@ -53,6 +56,9 @@ describe("navegação do shell", () => {
     const itensComCondominio = comCondominio.flatMap((section) => section.items);
     expect(itensComCondominio.find((item) => item.key === "documents")?.href).toBe(
       `/condominios/${CONDO}/documentos`,
+    );
+    expect(itensComCondominio.find((item) => item.key === "announcements")?.href).toBe(
+      `/condominios/${CONDO}/comunicados`,
     );
     expect(itensComCondominio.find((item) => item.key === "assistant")?.href).toBe(
       `/condominios/${CONDO}/assistente`,
@@ -78,6 +84,10 @@ describe("navegação do shell", () => {
     expect(screen.getByRole("link", { name: "Documentos" })).toHaveAttribute(
       "href",
       `/condominios/${CONDO}/documentos`,
+    );
+    expect(screen.getByRole("link", { name: "Comunicados" })).toHaveAttribute(
+      "href",
+      `/condominios/${CONDO}/comunicados`,
     );
     expect(screen.getByRole("link", { name: "Assistente IA" })).toHaveAttribute(
       "href",

@@ -76,6 +76,7 @@ export function isNavHrefActive(pathname: string | null | undefined, href: strin
  */
 export function buildNavigationSections(condominiumId: string | null): NavSection[] {
   const documentsHref = condominiumId ? `/condominios/${condominiumId}/documentos` : undefined;
+  const announcementsHref = condominiumId ? `/condominios/${condominiumId}/comunicados` : undefined;
   const assistantHref = condominiumId ? `/condominios/${condominiumId}/assistente` : undefined;
 
   return [
@@ -126,7 +127,8 @@ export function buildNavigationSections(condominiumId: string | null): NavSectio
           key: "announcements",
           label: "Comunicados",
           icon: Megaphone,
-          state: "soon",
+          href: announcementsHref,
+          state: announcementsHref ? "link" : "disabled-context",
         },
         {
           key: "minutes",

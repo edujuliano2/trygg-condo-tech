@@ -56,7 +56,7 @@ export function DeleteAnnouncementDialog({
       }
 
       setOpen(false);
-      router.push(`/condominios/${condominiumId}`);
+      router.push(`/condominios/${condominiumId}/comunicados`);
       router.refresh();
     } catch {
       setError("Não foi possível excluir o comunicado agora. Tente novamente.");

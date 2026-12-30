@@ -67,12 +67,16 @@ export function AppShell({
     <div className="min-h-screen bg-background">
       <a
         href="#conteudo-principal"
+        data-print-hide
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-60 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
       >
         Pular para o conteúdo
       </a>
 
-      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:flex lg:w-72 lg:flex-col border-r border-sidebar-border bg-sidebar">
+      <aside
+        data-print-hide
+        className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:flex lg:w-72 lg:flex-col border-r border-sidebar-border bg-sidebar"
+      >
         <div className="flex flex-col gap-1 border-b border-sidebar-border px-4 py-4">
           <Link
             href="/painel"
@@ -87,8 +91,11 @@ export function AppShell({
         </div>
       </aside>
 
-      <div className="flex min-h-screen flex-col lg:pl-72">
-        <header className="sticky top-0 z-30 flex min-h-16 items-center gap-2 border-b border-border bg-card/95 px-4 backdrop-blur lg:px-6">
+      <div className="app-shell-main flex min-h-screen flex-col lg:pl-72">
+        <header
+          data-print-hide
+          className="sticky top-0 z-30 flex min-h-16 items-center gap-2 border-b border-border bg-card/95 px-4 backdrop-blur lg:px-6"
+        >
           <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
             <SheetTrigger asChild>
               <Button
@@ -151,6 +158,7 @@ export function AppShell({
 
       <nav
         aria-label="Navegação inferior"
+        data-print-hide
         className="fixed inset-x-0 bottom-0 z-30 flex border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
       >
         {bottomItems.map((item) => {

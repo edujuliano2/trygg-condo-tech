@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Save } from "lucide-react";
 
 import { saveAnnouncementDraftAction } from "@/app/(app)/condominios/[id]/comunicados/actions";
+import { ApproveAnnouncementDialog } from "@/components/announcements/approve-announcement-dialog";
 import { DeleteAnnouncementDialog } from "@/components/announcements/delete-announcement-dialog";
 import { NewVersionSheet } from "@/components/announcements/new-version-sheet";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -286,6 +287,12 @@ export function AnnouncementEditor({
             expectedLockVersion={lockVersion}
             initialSolicitation={solicitation ?? ""}
             usage={usage}
+          />
+          <ApproveAnnouncementDialog
+            condominiumId={condominiumId}
+            announcementId={announcementId}
+            expectedLockVersion={lockVersion}
+            announcementTitle={title.trim() || initialTitle}
           />
           <DeleteAnnouncementDialog
             condominiumId={condominiumId}
