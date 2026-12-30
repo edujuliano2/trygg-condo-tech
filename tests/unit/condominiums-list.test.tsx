@@ -67,6 +67,10 @@ describe("CondominiumContextHeader", () => {
       "href",
       `/condominios/${CONDO}/comunicados`,
     );
+    expect(screen.getByRole("link", { name: "Atas e reuniões" })).toHaveAttribute(
+      "href",
+      `/condominios/${CONDO}/atas`,
+    );
     expect(screen.getByRole("link", { name: "Assistente IA" })).toHaveAttribute(
       "href",
       `/condominios/${CONDO}/assistente`,
