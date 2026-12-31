@@ -145,19 +145,46 @@ async function cmdStatus() {
   console.log(JSON.stringify(data));
 }
 
+function chunkText(text, max = 1500) {
+  const clean = String(text).replace(/\r\n/g, "\n").trim();
+  if (clean.length <= max) return [clean];
+  const parts = [];
+  let rest = clean;
+  while (rest.length > max) {
+    let cut = rest.lastIndexOf("\n\n", max);
+    if (cut < max * 0.4) cut = rest.lastIndexOf("\n", max);
+    if (cut < max * 0.4) cut = rest.lastIndexOf(". ", max);
+    if (cut < max * 0.4) cut = rest.lastIndexOf(" ", max);
+    if (cut <= 0) cut = max;
+    parts.push(rest.slice(0, cut + 1).trim());
+    rest = rest.slice(cut + 1).trim();
+  }
+  if (rest) parts.push(rest);
+  return parts;
+}
+
 async function cmdSend(a) {
   const to = onlyDigits(a.to || DIRECTOR);
-  const message = typeof a.message === "string" ? a.message : "";
-  if (!to || !message) {
-    console.error("Uso: send --to <phone DDI+DDD> --message \"texto\" (ou defina WAPI_DIRECTOR_PHONE)");
+  let message = typeof a.message === "string" ? a.message : "";
+  if (typeof a["message-file"] === "string") {
+    message = readFileSync(a["message-file"], "utf8");
+  }
+  if (!to || !message.trim()) {
+    console.error("Uso: send --to <phone DDI+DDD> --message \"texto\" | --message-file <arquivo> [--max 1500] [--no-split]");
     process.exit(2);
   }
-  const data = await wapi("POST", "/v1/message/send-text", {
-    phone: to,
-    message,
-    ...(a.reply ? { messageId: String(a.reply) } : {}),
-  });
-  console.log(JSON.stringify({ ok: true, to: to.slice(0, 4) + "***", result: data }));
+  const chunks = a["no-split"] ? [message] : chunkText(message, Number(a.max || 1500));
+  const results = [];
+  for (let i = 0; i < chunks.length; i++) {
+    const data = await wapi("POST", "/v1/message/send-text", {
+      phone: to,
+      message: chunks[i],
+      ...(a.reply && i === 0 ? { messageId: String(a.reply) } : {}),
+    });
+    results.push({ part: i + 1, chars: chunks[i].length, messageId: data?.messageId || null, insertedId: data?.insertedId || null });
+    if (i < chunks.length - 1) await new Promise((r) => setTimeout(r, 1200));
+  }
+  console.log(JSON.stringify({ ok: true, to: to.slice(0, 4) + "***", parts: results.length, results }));
 }
 
 async function cmdCreateWebhook(a) {
