@@ -58,3 +58,6 @@ Desktop.ini
 .eslintcache
 .cache/
 .tmp/
+
+# Canal OM W-API (runtime)
+workspace/om/wapi/inbox.jsonl
