@@ -56,6 +56,9 @@ node workspace/om/wapi/wapi.mjs status
 node workspace/om/wapi/wapi.mjs send --message "OM: ..."                       # usa WAPI_DIRECTOR_PHONE
 node workspace/om/wapi/wapi.mjs send --to 5511971198270 --message "..." [--reply <messageId>]
 node workspace/om/wapi/wapi.mjs send --message-file caminho/arquivo.txt [--max 1500] [--no-split]   # recomendado p/ textos longos/aspas (divide em partes)
+#   Ou via stdin (PowerShell): Get-Content msg.txt -Raw | node workspace/om/wapi/wapi.mjs send --message-stdin
+#   PADRÃO DE PRODUÇÃO: toda mensagem do OM é dividida automaticamente em partes (<=1500 chars, corte em parágrafo/frase, pausa entre envios).
+#   Nunca enviar textos longos por --message com aspas/quebras (o PowerShell corta o argumento).
 node workspace/om/wapi/wapi.mjs list-webhooks
 node workspace/om/wapi/wapi.mjs create-webhook --url "https://<url>/wapi/inbox"
 node workspace/om/wapi/wapi.mjs update-webhook --id <webhookId> [--url ...] [--enable|--disable]

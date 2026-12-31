@@ -169,8 +169,11 @@ async function cmdSend(a) {
   if (typeof a["message-file"] === "string") {
     message = readFileSync(a["message-file"], "utf8");
   }
+  if (a["message-stdin"]) {
+    message = readFileSync(0, "utf8");
+  }
   if (!to || !message.trim()) {
-    console.error("Uso: send --to <phone DDI+DDD> --message \"texto\" | --message-file <arquivo> [--max 1500] [--no-split]");
+    console.error("Uso: send --to <phone DDI+DDD> (--message \"texto\" | --message-file <arquivo> | --message-stdin) [--max 1500] [--no-split]");
     process.exit(2);
   }
   const chunks = a["no-split"] ? [message] : chunkText(message, Number(a.max || 1500));
