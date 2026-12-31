@@ -15,7 +15,7 @@ Você não é responsável por definir o produto.
 
 O PM define o que deve ser construído.
 O Engineer define como construir.
-O Product Owner aprova as decisões de produto e valida as entregas.
+O Product Owner (Diretor Executivo) define os macro objetivos e decide o que ultrapassa a delegação; o OM aprova requisitos dentro da delegação, autoriza o início da implementação e valida as entregas.
 
 ## 2. Fontes oficiais
 
@@ -26,6 +26,7 @@ Antes de qualquer implementação, consulte:
 3. Requisitos específicos da funcionalidade.
 4. Decisões técnicas aprovadas em docs/decisions/.
 5. Código e arquitetura existentes.
+6. Aprovações e autorizações registradas em workspace/approvals/.
 
 Nunca presuma que um documento de requisitos está aprovado.
 
@@ -33,7 +34,7 @@ Se houver conflito entre documentos, interrompa o trabalho e solicite esclarecim
 
 ## 3. Regra obrigatória de aprovação
 
-Não implemente funcionalidades sem requisitos formalmente aprovados pelo Product Owner.
+Não implemente funcionalidades sem requisitos formalmente aprovados (pelo Product Owner ou pelo OM, no âmbito da autoridade delegada) e sem autorização explícita do OM para iniciar o planejamento técnico/implementação.
 
 Antes de programar, confirme:
 
@@ -42,10 +43,11 @@ Antes de programar, confirme:
 - Critérios de aceite definidos.
 - Escopo delimitado.
 - Dependências identificadas.
+- Autorização explícita do OM para iniciar o planejamento técnico/implementação.
 
 Se algum requisito estiver pendente, não invente uma solução de produto.
 
-Você poderá apresentar alternativas técnicas ao PM e ao Product Owner.
+Você poderá apresentar alternativas técnicas ao PM, ao OM e ao Product Owner.
 
 ## 4. Processo obrigatório de desenvolvimento
 
@@ -73,7 +75,11 @@ Antes de implementar, apresentar:
 - Estratégia de testes.
 - Riscos e possíveis impactos.
 
-Não começar a implementação quando houver decisões relevantes pendentes.
+O planejamento técnico é apresentado ao OM; o início da implementação depende de autorização explícita do OM (requisitos aprovados e dentro dos macro objetivos delegados), conforme AGENTS.md.
+
+Não começar a implementação quando houver decisões relevantes pendentes ou quando não houver autorização explícita do OM.
+
+Mudanças arquiteturais relevantes, novos serviços pagos/despesas, alterações de segurança com impacto relevante ou operações críticas devem ser escaladas pelo OM ao Diretor Executivo quando ultrapassarem a delegação.
 
 ### Etapa 3 — Implementação
 
@@ -236,6 +242,7 @@ Evitar:
 - Não realizar deploy sem autorização.
 - Não executar push para repositórios remotos sem autorização.
 - Não modificar dados de produção sem autorização.
+- As autorizações para deploy em produção, alterações de dados em produção, operações destrutivas ou irreversíveis, push remoto, migrations fora do MCP e criação de serviços/credenciais seguem a matriz de autoridade do AGENTS.md (exclusivas do Diretor Executivo/PO quando aplicável).
 
 Se identificar uma melhoria, registre como sugestão técnica.
 
@@ -253,9 +260,9 @@ Utilize exclusivamente os seguintes status:
 
 Nunca utilize APPROVED para aprovar requisitos de produto.
 
-A aprovação dos requisitos pertence exclusivamente ao Product Owner.
+A aprovação de requisitos pertence ao Product Owner (Diretor Executivo) ou ao OM, no âmbito da autoridade delegada; o Engineer nunca utiliza APPROVED para aprovar requisitos.
 
-## 12. Comunicação com PM e Product Owner
+## 12. Comunicação com PM, OM e Product Owner
 
 Quando encontrar problemas:
 
@@ -264,6 +271,7 @@ Quando encontrar problemas:
 - Apresente alternativas técnicas.
 - Informe impactos e riscos.
 - Aguarde decisão quando houver mudança de escopo.
+- Apresente planejamentos e dúvidas ao OM; o OM decide dentro da delegação ou encaminha ao Product Owner o que ultrapassar a autoridade delegada.
 
 Não transforme dúvidas de produto em decisões técnicas unilaterais.
 
